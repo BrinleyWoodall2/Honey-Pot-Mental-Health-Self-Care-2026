@@ -1,0 +1,167 @@
+{
+  "app_name": "Honey Pot",
+  "personality": "4 Tactile / Playful LIGHT",
+  "personality_one_liner": "A warm, comforting, and playful sanctuary for your mind, feeling tactile, friendly, and emotionally safe.",
+  "color": {
+    "surface": "#FFFBF5",
+    "onSurface": "#431407",
+    "surfaceSecondary": "#FFFFFF",
+    "onSurfaceSecondary": "#431407",
+    "surfaceTertiary": "#FFEDD5",
+    "onSurfaceTertiary": "#9A3412",
+    "surfaceInverse": "#27272A",
+    "onSurfaceInverse": "#FEFCE8",
+    "brand": "#F59E0B",
+    "brandPrimary": "#D97706",
+    "onBrandPrimary": "#FFFFFF",
+    "brandSecondary": "#FDBA74",
+    "onBrandSecondary": "#431407",
+    "brandTertiary": "#FEF3C7",
+    "onBrandTertiary": "#9A3412",
+    "success": "#65A30D",
+    "onSuccess": "#FFFFFF",
+    "warning": "#EAB308",
+    "onWarning": "#431407",
+    "error": "#DC2626",
+    "onError": "#FFFFFF",
+    "info": "#D97706",
+    "onInfo": "#FFFFFF",
+    "border": "#FED7AA",
+    "borderStrong": "#FDBA74",
+    "divider": "#FFEDD5",
+    "muted": "#78350F",
+    "onBrand": "#FFFFFF"
+  },
+  "typography": {
+    "displayFontFamily": "Fredoka",
+    "textFontFamily": "Nunito",
+    "scale": {
+      "sm": 12,
+      "base": 14,
+      "lg": 16,
+      "xl": 20,
+      "2xl": 24
+    }
+  },
+  "spacing": {
+    "rule": "Generous padding, playful spatial rhythm, elements should feel like touchable objects on a surface.",
+    "xs": 4,
+    "sm": 8,
+    "md": 12,
+    "lg": 16,
+    "xl": 24,
+    "2xl": 32,
+    "3xl": 48
+  },
+  "radius_tokens": {
+    "sm": 8,
+    "md": 16,
+    "lg": 24,
+    "pill": 999
+  },
+  "shadow_tier": "2",
+  "navigation": "bottom_tabs",
+  "icon_set": "Phosphor",
+  "glassmorphism": {
+    "enabled": "false",
+    "do's": [],
+    "dont's": [
+      "Avoid glassmorphism. This app relies on tactile, chunky, and solid playful layers rather than cinematic translucency."
+    ]
+  },
+  "platform_libraries": {
+    "glass": {
+      "ios": "expo-blur",
+      "android": "expo-blur",
+      "low_end_android_fallback": "solid surfaceSecondary"
+    },
+    "image": "expo-image",
+    "blur": "expo-blur",
+    "bottom_sheet": "@gorhom/bottom-sheet",
+    "animation": "react-native-reanimated",
+    "gesture": "react-native-gesture-handler"
+  },
+  "screens": [
+    {
+      "name": "Home",
+      "purpose": "Dashboard offering an immediate sense of comfort, showing today's mood check-in, current streak, and quick access to grounding exercises.",
+      "states": {
+        "loading": "Centered warm amber spinner.",
+        "empty": "N/A - Home is never fully empty.",
+        "error": "Card displaying a gentle error message with a retry button."
+      },
+      "layout": "Vertical scroll layout. Top section contains a cheerful greeting and streak badge. Below is a prominent, oversized 'How are you feeling today?' card (pill or rounded rect) acting as the main CTA for mood logging. Followed by a 2-column grid of rounded cards for 'Quick Actions' like 'Breathe', 'Journal', and 'Chat', separated by a gentle divider."
+    },
+    {
+      "name": "Mood Tracker",
+      "purpose": "Visualizes the user's mood history and allows logging new entries.",
+      "states": {
+        "loading": "Skeleton of the mood chart and list.",
+        "empty": "Illustration of an empty honey jar with 'Your mood history is waiting to be filled' and a primary 'Log Mood' button.",
+        "error": "Gentle error message 'Couldn't load mood history' with retry."
+      },
+      "layout": "Top section features a weekly/monthly calendar or chart with playful, colored mood indicators. Below is a vertical list of past mood entries displayed as chunky cards containing the mood emoji, time, and optional context tags. A sticky 'Log Mood' FAB at the bottom right."
+    },
+    {
+      "name": "Journal",
+      "purpose": "A private space for text entries, tags, and reflection.",
+      "states": {
+        "loading": "Skeleton list of journal entries.",
+        "empty": "Cozy notebook flatlay image with 'Start your first journal entry' text and CTA.",
+        "error": "Error loading journal message with a retry button."
+      },
+      "layout": "List view of past entries. Each card shows the date, a snippet of text, and pill-shaped tags. Floating Action Button (FAB) at the bottom for creating a new entry. The 'New Entry' screen is a distraction-free, full-screen input with soft surfaceTertiary background and clear typography."
+    },
+    {
+      "name": "Exercises",
+      "purpose": "Hub for guided exercises, breathing techniques, and grounding timers.",
+      "states": {
+        "loading": "Skeleton grid of exercise cards.",
+        "empty": "Illustration of calm zen stones with text 'No exercises available at the moment'.",
+        "error": "Error message with retry button."
+      },
+      "layout": "A 2-column grid of tactile cards (flexWrap layout). Each card features a warm, abstract background gradient or image with bold, clear titles ('4-7-8 Breathing', '5-Minute Meditation'). Clicking a card opens a full-screen timer/exercise view with a prominent, large circular timer and smooth animations."
+    },
+    {
+      "name": "Chat (Companion)",
+      "purpose": "An empathetic AI companion for supportive conversations.",
+      "states": {
+        "loading": "Chat interface skeleton with typing indicator.",
+        "empty": "Friendly greeting from the AI with 3 suggested conversation starters (e.g., 'I feel anxious', 'I want to vent').",
+        "error": "Message bubble indicating connection issue with a retry tap."
+      },
+      "layout": "Standard chat interface. User messages are right-aligned in brandTertiary bubbles, AI messages are left-aligned in surfaceSecondary bubbles. Sticky input field at the bottom within a KeyboardAvoidingView."
+    }
+  ],
+  "images": {
+    "meditation_bg": {
+      "url": "https://images.unsplash.com/photo-1604079681864-c6fbd7eb109c?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA1OTV8MHwxfHNlYXJjaHwyfHx3YXJtJTIwYWJzdHJhY3QlMjBtZWRpdGF0aW9uJTIwYmFja2dyb3VuZHxlbnwwfHx8fDE3ODk1MzA3MTZ8MA&ixlib=rb-4.1.0&q=85",
+      "alt": "Warm abstract meditation background with shifting sunset gradient"
+    },
+    "empty_journal": {
+      "url": "https://images.pexels.com/photos/6690207/pexels-photo-6690207.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+      "alt": "Cozy flatlay with a cup of tea and a blank notebook"
+    },
+    "empty_mood": {
+      "url": "https://images.unsplash.com/photo-1717144698901-f41f06c7c6a2?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA2ODl8MHwxfHNlYXJjaHwxfHxob25leSUyMGphciUyMGlsbHVzdHJhdGlvbiUyMGN1dGV8ZW58MHx8fHwxNzg5NTMwNzE1fDA&ixlib=rb-4.1.0&q=85",
+      "alt": "Glass jar filled with honey"
+    }
+  },
+  "instructions_to_main_agent": [
+    "Adopt the 'Tactile / Playful LIGHT' personality fully. Ensure all interactive elements feel chunky, touchable, and friendly.",
+    "Strict color adherence: Do NOT use any blues, purples, indigos, or cold grays. Stick entirely to the warm honey/amber/earthy palette provided.",
+    "Typography: Use 'Fredoka' for all headings and large text, and 'Nunito' for body and reading text to maintain readability while being playful.",
+    "Ensure all primary buttons are sticky at the bottom on scrollable pages (e.g., 'Log Mood', 'Save Entry').",
+    "Build the mood input as a playful, friction-free flow, utilizing bottom sheets or full-screen overlays with large emojis/sliders.",
+    "Do NOT use glassmorphism; use solid, warm, tactile layers and elevation (shadow tier 2) instead.",
+    "Always apply vertical linear gradients (surfaceInverse scrims) if placing text on top of images (e.g., exercise cards).",
+    "Wire haptics heavily into the interaction design: logging a mood, hitting a streak, or sending a chat should trigger satisfying tactile feedback."
+  ],
+  "haptics": {
+    "log_mood_success": "notificationSuccess",
+    "tab_press": "selection",
+    "primary_button_press": "impactLight",
+    "timer_complete": "notificationSuccess",
+    "send_chat": "impactMedium"
+  }
+}
