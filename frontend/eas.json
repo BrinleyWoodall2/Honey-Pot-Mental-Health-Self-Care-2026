@@ -1,0 +1,17 @@
+{
+  "cli": {
+    "version": ">= 9.0.0"
+  },
+  "build": {
+    "preview": {
+      "distribution": "internal",
+      "channel": "preview-updates",
+      "android": {
+        "buildType": "apk"
+      }
+    }
+  },
+  "updates": {
+    "url": "https://expo.dev"
+  }
+}
