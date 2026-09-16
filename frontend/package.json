@@ -9,7 +9,9 @@
     "android": "expo start --android",
     "ios": "expo start --ios",
     "web": "expo start --web",
-    "lint": "expo lint"
+    "lint": "expo lint",
+    "bundle-apk": "npx eas build --platform android --profile preview --local",
+    "push-update": "npx eas update --branch preview-updates --message"
   },
   "dependencies": {
     "@expo/metro-runtime": "57.0.15",
