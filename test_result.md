@@ -101,3 +101,53 @@
 #====================================================================================================
 # Testing Data - Main Agent and testing sub agent both should log testing data below this section
 #====================================================================================================
+
+user_problem_statement: "Honey Pot: use supplied PDF/code and forest bear art, remove chatbot, full local-first self-care build including 1–10 mood-delta journaling, bear setup, coping tasks, rewards/shop/settings/backups, optional system-nest fields and local member JSON."
+backend:
+  - task: "Public catalog and private route retirement"
+    implemented: true
+    working: true
+    file: "/app/backend/server.py"
+    stuck_count: 0
+    priority: high
+    needs_retesting: false
+    status_history:
+      - working: NA
+        agent: main
+        comment: "Removed chat endpoints/LLM. Health + catalog remain. Legacy private endpoints 410; Mongo data untouched."
+      - working: true
+        agent: testing
+        comment: "13 backend pytest assertions passed (iteration 1)."
+frontend:
+  - task: "Complete local-first self-care flow"
+    implemented: true
+    working: NA
+    file: "/app/frontend/app"
+    stuck_count: 0
+    priority: high
+    needs_retesting: true
+    status_history:
+      - working: true
+        agent: main
+        comment: "TypeScript/lints pass. Screenshot smoke onboarding + clearing and journal 3→6 delta +3 pass. Artwork sizing corrected and verified. Extensive edge-case testing pending."
+metadata:
+  created_by: main_agent
+  version: "2.0"
+  test_sequence: 1
+  run_ui: true
+test_plan:
+  current_focus:
+    - "Onboarding/edit persistence; before/write/after journals all delta cases, draft resume, author fields, delete/search"
+    - "XP anti-duplicate rewards; real calendar streak; shop purchase/equip; tasks/custom tasks; guided players"
+    - "Settings/night/gentle/large text; local JSON backup validity and restore; member import; reset cancellation/confirmation"
+    - "No chat entry points/API and zero wellness uploads; error handling and mobile layout"
+  stuck_tasks: []
+  test_all: true
+  test_priority: high_first
+agent_communication:
+  - agent: main
+    message: "Please run broad browser functional tests and backend route assertions. All data local; no credentials. Do not send sensitive data to backend. Test native branches by static checks only and list physical-device gaps honestly. Reference PRD."
+  - agent: main
+    message: "Iteration 1 partial run found duplicate journal-title selector (tab heading/input) and crisis dismiss below fold. Fixed input ID to journal-title-input and moved crisis-dismiss into fixed safe-area footer outside scrolling support content. Self-verification next; remaining major feature suites need coverage."
+  - agent: main
+    message: "Latest user requested full-screen supplied art and PNG companions black Zen/brown Sage/sandy Sun. Implemented all four scenes with colored PNG layers, clock-driven night mode and manual override; actual lined-paper journal, wood buttons and consistent icons/type. Existing flows retained. Crisis now dedicated in-screen view (no RN Modal), fixed exit verified at y774 h54 in 390x844; generic confirmation web fallback position fixed. Journal input visually verified readable after z-order correction. Complete previously blocked features and visual regression suite; do not stop all coverage on first failed case."

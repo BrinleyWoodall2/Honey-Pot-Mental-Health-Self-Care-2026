@@ -1,82 +1,15 @@
-import { Tabs } from "expo-router";
-import { NativeTabs } from "expo-router/unstable-native-tabs";
-import FeatherIcon from "@react-native-vector-icons/feather";
-import { Platform } from "react-native";
-
-import { usesNativeTabs } from "@/src/navigation";
-import { useTheme } from "@/src/theme";
-
+import { Redirect, Tabs } from 'expo-router';
+import { useTheme } from '@/src/theme';
+import { useHoney } from '@/src/store';
+import { Icon } from '@/src/components/ui';
 export default function TabsLayout() {
-  const { colors } = useTheme();
-
-  if (usesNativeTabs) {
-    return (
-      <NativeTabs>
-        <NativeTabs.Trigger name="index">
-          <NativeTabs.Trigger.Icon sf="house.fill" />
-          <NativeTabs.Trigger.Label>Home</NativeTabs.Trigger.Label>
-        </NativeTabs.Trigger>
-        <NativeTabs.Trigger name="journal">
-          <NativeTabs.Trigger.Icon sf="book.fill" />
-          <NativeTabs.Trigger.Label>Journal</NativeTabs.Trigger.Label>
-        </NativeTabs.Trigger>
-        <NativeTabs.Trigger name="exercises">
-          <NativeTabs.Trigger.Icon sf="leaf.fill" />
-          <NativeTabs.Trigger.Label>Calm</NativeTabs.Trigger.Label>
-        </NativeTabs.Trigger>
-        <NativeTabs.Trigger name="chat">
-          <NativeTabs.Trigger.Icon sf="bubble.left.and.bubble.right.fill" />
-          <NativeTabs.Trigger.Label>Honey</NativeTabs.Trigger.Label>
-        </NativeTabs.Trigger>
-      </NativeTabs>
-    );
-  }
-
-  return (
-    <Tabs
-      screenOptions={{
-        headerShown: false,
-        tabBarActiveTintColor: colors.brandPrimary,
-        tabBarInactiveTintColor: colors.muted,
-        tabBarStyle: {
-          backgroundColor: colors.surfaceSecondary,
-          borderTopColor: colors.divider,
-          ...(Platform.OS === "web" ? { height: 64 } : {}),
-        },
-        tabBarItemStyle: { alignSelf: "center" },
-        tabBarLabelStyle: { fontSize: 12, fontWeight: "600" },
-      }}
-    >
-      <Tabs.Screen
-        name="index"
-        options={{
-          title: "Home",
-          tabBarIcon: ({ color, size }) => <FeatherIcon name="home" size={size} color={color} />,
-        }}
-      />
-      <Tabs.Screen
-        name="journal"
-        options={{
-          title: "Journal",
-          tabBarIcon: ({ color, size }) => <FeatherIcon name="book-open" size={size} color={color} />,
-        }}
-      />
-      <Tabs.Screen
-        name="exercises"
-        options={{
-          title: "Calm",
-          tabBarIcon: ({ color, size }) => <FeatherIcon name="wind" size={size} color={color} />,
-        }}
-      />
-      <Tabs.Screen
-        name="chat"
-        options={{
-          title: "Honey",
-          tabBarIcon: ({ color, size }) => (
-            <FeatherIcon name="message-circle" size={size} color={color} />
-          ),
-        }}
-      />
-    </Tabs>
-  );
+  const { colors } = useTheme(); const { data } = useHoney();
+  if (!data.profile) return <Redirect href="/onboarding" />;
+  return <Tabs screenOptions={{ headerShown: false, tabBarActiveTintColor: colors.brandPrimary, tabBarInactiveTintColor: colors.muted, tabBarStyle: { backgroundColor: colors.surfaceSecondary, borderTopColor: colors.border, minHeight: 66 }, tabBarLabelStyle: { fontSize: 11, fontWeight: '600' }, tabBarItemStyle: { paddingTop: 7, paddingBottom: 5 } }}>
+    <Tabs.Screen name="index" options={{ title: 'Clearing', tabBarButtonTestID: 'tab-clearing', tabBarIcon: ({ color }) => <Icon name="home" color={color} /> }} />
+    <Tabs.Screen name="journal" options={{ title: 'Journal', tabBarButtonTestID: 'tab-journal', tabBarIcon: ({ color }) => <Icon name="book-open" color={color} /> }} />
+    <Tabs.Screen name="exercises" options={{ title: 'Self-care', tabBarButtonTestID: 'tab-self-care', tabBarIcon: ({ color }) => <Icon name="feather" color={color} /> }} />
+    <Tabs.Screen name="shop" options={{ title: 'Bear Shop', tabBarButtonTestID: 'tab-shop', tabBarIcon: ({ color }) => <Icon name="shopping-bag" color={color} /> }} />
+    <Tabs.Screen name="settings" options={{ title: 'Settings', tabBarButtonTestID: 'tab-settings', tabBarIcon: ({ color }) => <Icon name="sliders" color={color} /> }} />
+  </Tabs>;
 }

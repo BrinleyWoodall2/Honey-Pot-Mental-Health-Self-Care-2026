@@ -1,0 +1,9 @@
+import { View } from 'react-native';
+import type { Draft } from '../types';
+import { useHoney } from '../store';
+import { Card, Chip, Field, layout, T } from './ui';
+export function NestFields({ form, change }: { form: Draft; change: (f: Partial<Draft>) => void }) {
+  const { data } = useHoney();
+  if (!data.settings.systemNest) return null;
+  return <Card><T id="nest-fields-title" kind="heading">A little room in the nest</T><T id="nest-fields-note" kind="caption">Optional language for your own experience. Use what fits; leave anything that doesn’t.</T><Field id="journal-author" label="Who is writing? (optional)" placeholder="Name, tag, or leave blank" value={form.author} onChangeText={author => change({ author })} maxLength={80} /><View style={layout.wrap}>{data.members.map(m => <Chip key={m.id} id={`journal-member-${m.id}`} label={m.name} selected={form.author === m.name} onPress={() => change({ author: m.name })} />)}</View><T id="unblend-title" kind="label">Unblend · an optional check-in</T><Field id="unblend-nearest" label="What feels nearest?" value={form.unblend.nearest} onChangeText={nearest => change({ unblend: { ...form.unblend, nearest } })} maxLength={2000} /><Field id="unblend-present" label="What feels present right now?" value={form.unblend.present} onChangeText={present => change({ unblend: { ...form.unblend, present } })} maxLength={2000} /><Field id="unblend-farther" label="What feels farther back?" value={form.unblend.farther} onChangeText={farther => change({ unblend: { ...form.unblend, farther } })} maxLength={2000} /><Field id="journal-nest-note" label="Leave a note for the next person" placeholder="A gentle note for later…" value={form.nestNote} onChangeText={nestNote => change({ nestNote })} multiline maxLength={2000} /></Card>;
+}

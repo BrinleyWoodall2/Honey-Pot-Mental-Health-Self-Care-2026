@@ -1,167 +1,196 @@
 {
-  "app_name": "Honey Pot",
-  "personality": "4 Tactile / Playful LIGHT",
-  "personality_one_liner": "A warm, comforting, and playful sanctuary for your mind, feeling tactile, friendly, and emotionally safe.",
-  "color": {
-    "surface": "#FFFBF5",
-    "onSurface": "#431407",
-    "surfaceSecondary": "#FFFFFF",
-    "onSurfaceSecondary": "#431407",
-    "surfaceTertiary": "#FFEDD5",
-    "onSurfaceTertiary": "#9A3412",
-    "surfaceInverse": "#27272A",
-    "onSurfaceInverse": "#FEFCE8",
-    "brand": "#F59E0B",
-    "brandPrimary": "#D97706",
-    "onBrandPrimary": "#FFFFFF",
-    "brandSecondary": "#FDBA74",
-    "onBrandSecondary": "#431407",
-    "brandTertiary": "#FEF3C7",
-    "onBrandTertiary": "#9A3412",
-    "success": "#65A30D",
-    "onSuccess": "#FFFFFF",
-    "warning": "#EAB308",
-    "onWarning": "#431407",
-    "error": "#DC2626",
-    "onError": "#FFFFFF",
-    "info": "#D97706",
-    "onInfo": "#FFFFFF",
-    "border": "#FED7AA",
-    "borderStrong": "#FDBA74",
-    "divider": "#FFEDD5",
-    "muted": "#78350F",
-    "onBrand": "#FFFFFF"
+  "project_name": "HoneyPot - Companion Self-Care & Journaling App",
+  "app_type": "mobile_app",
+  "design_archetype": "Professional Storybook Sanctuary & Character Companion",
+  "theme": "Warm Honey Amber, Parchment & Night Woodland with Luminous Fireflies",
+  "gemini_ai_integration": {
+    "enabled": true,
+    "api_provider": "Emergent Universal Key (EMERGENT_KEY)",
+    "mode": "Consent-Based Optional Journal Prompts (No Chatbot)",
+    "consent_rule": "User must explicitly toggle/grant consent before sharing selected mood (1-10) and focus areas with Gemini API.",
+    "data_shared": "Selected Mood score (1-10) and focus areas (e.g. Anxiety, Gratitude, Sleep, Productivity) ONLY after explicit user consent.",
+    "chatbot_status": "REMOVED / DISABLED. No conversational chatbot interface. Gemini is used solely for standard prompt generation.",
+    "offline_fallback": "Local curated offline storybook reflection prompts when consent is disabled or network is offline."
+  },
+  "layout_and_positioning_rules": {
+    "no_text_boxes": "Remove heavy rectangular background boxes or solid container cards behind text. Rely on professional storybook typography, subtle text shadows, and soft ambient gradient backdrops so text integrates seamlessly into the artwork.",
+    "bear_clearing_stage_rule": "The clearing and companion selection controls MUST sit strictly UNDERNEATH the bear stage area. ABSOLUTELY NO buttons, cards, or interactive overlays placed directly over the bear artwork.",
+    "notebook_editor_rule": "The notebook/journal must be a professional, consistent native digital editor component (clean React parchment textarea with warm line grids, focus area chips, and instant autosave). NEVER use static image mockups or fake UI assets for the notebook."
+  },
+  "living_animations": {
+    "enabled": true,
+    "nighttime_fireflies": "Dynamic Canvas/Framer Motion glowing lightning bugs/fireflies drifting ambiently in nighttime and woodland scenes.",
+    "bear_breathing": "Continuous sleeping/breathing idle animation (scale Y 1.00 to 1.03 gently over 3.5s with subtle vertical pulse) applied to the bear visual stage.",
+    "consistency": "Constant ambient motion running smoothly across sessions to bring the storybook sanctuary to life."
+  },
+  "character_companions": {
+    "Sage": {
+      "name": "Sage",
+      "color_variant": "Brown Bear",
+      "hex_accent": "#8B5A2B",
+      "personality": "Wise, grounding, comforting forest guide"
+    },
+    "Zen": {
+      "name": "Zen",
+      "color_variant": "Black Bear",
+      "hex_accent": "#2C3E50",
+      "personality": "Calm, deep focus, night mindfulness guide"
+    },
+    "Sun": {
+      "name": "Sun",
+      "color_variant": "Sandy Bear",
+      "hex_accent": "#E6A15C",
+      "personality": "Bright, uplifting, energetic morning guide"
+    }
+  },
+  "user_supplied_assets": {
+    "bear_selected_animation": "https://customer-assets-eiarnc6j.emergentagent.net/job_honey-pot-download/artifacts/5egn2odw_image.jpg",
+    "onboarding_intro_bg": "https://customer-assets-eiarnc6j.emergentagent.net/job_honey-pot-download/artifacts/my3urz28_image%20%281%29.jpg",
+    "nighttime_clock_bg": "https://customer-assets-eiarnc6j.emergentagent.net/job_honey-pot-download/artifacts/0zx5hcq1_image%20%282%29.jpg",
+    "shop_bg": "https://customer-assets-eiarnc6j.emergentagent.net/job_honey-pot-download/artifacts/ew8mq0yy_image%20%283%29.jpg",
+    "storyboard_journaling_cabin": "https://customer-assets-eiarnc6j.emergentagent.net/job_honey-pot-download/artifacts/g06vdg9l_file_000000008824722f9fa921e90cee820e.png"
   },
   "typography": {
-    "displayFontFamily": "Fredoka",
-    "textFontFamily": "Nunito",
+    "heading_font": "Georgia, serif",
+    "body_font": "System Sans-Serif (system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif)",
+    "mono_font": "'Courier New', Courier, monospace",
+    "consistency_rules": [
+      "Use Georgia serif exclusively for section titles, headers, modal titles, and card headings to preserve storybook warmth.",
+      "Use System Sans-Serif for body copy, form fields, button labels, slider values, and navigation tabs to guarantee high readability.",
+      "Ensure text remains legible without boxy containers by using refined text-shadow, high-contrast typography, or soft vignetting.",
+      "Never mix random font families across pages. Maintain exact weight hierarchy and line height."
+    ],
     "scale": {
-      "sm": 12,
-      "base": 14,
-      "lg": 16,
-      "xl": 20,
-      "2xl": 24
+      "h1_hero": "text-3xl sm:text-4xl (32px - 36px), font-bold, leading-tight, Georgia",
+      "h2_section": "text-xl sm:text-2xl (22px - 26px), font-semibold, Georgia",
+      "h3_card": "text-lg (18px - 20px), font-medium, Georgia",
+      "body": "text-base (15px - 16px), font-normal, leading-relaxed, System Sans",
+      "caption_label": "text-xs sm:text-sm, font-medium, uppercase, tracking-wider, System Sans"
     }
   },
-  "spacing": {
-    "rule": "Generous padding, playful spatial rhythm, elements should feel like touchable objects on a surface.",
-    "xs": 4,
-    "sm": 8,
-    "md": 12,
-    "lg": 16,
-    "xl": 24,
-    "2xl": 32,
-    "3xl": 48
-  },
-  "radius_tokens": {
-    "sm": 8,
-    "md": 16,
-    "lg": 24,
-    "pill": 999
-  },
-  "shadow_tier": "2",
-  "navigation": "bottom_tabs",
-  "icon_set": "Phosphor",
-  "glassmorphism": {
-    "enabled": "false",
-    "do's": [],
-    "dont's": [
-      "Avoid glassmorphism. This app relies on tactile, chunky, and solid playful layers rather than cinematic translucency."
-    ]
-  },
-  "platform_libraries": {
-    "glass": {
-      "ios": "expo-blur",
-      "android": "expo-blur",
-      "low_end_android_fallback": "solid surfaceSecondary"
+  "colors": {
+    "palette": {
+      "honey_amber_primary": "#E68A00",
+      "honey_amber_light": "#FFF3E0",
+      "honey_amber_dark": "#B36B00",
+      "parchment_bg": "#FDFBF7",
+      "card_surface_light": "rgba(253, 251, 247, 0.95)",
+      "card_border_light": "#E8DEC8",
+      "forest_deep_text": "#2D3B2D",
+      "moss_green_accent": "#4A7C59",
+      "soft_terracotta": "#D97757",
+      "night_bg": "#1A232A",
+      "night_card_surface": "rgba(26, 35, 42, 0.90)",
+      "night_border": "#344654",
+      "night_text_primary": "#ECEFF1",
+      "night_amber_glow": "#FFB74D",
+      "icon_active": "#E68A00",
+      "icon_inactive": "#8C9BA5",
+      "firefly_glow": "#FFEB3B"
     },
-    "image": "expo-image",
-    "blur": "expo-blur",
-    "bottom_sheet": "@gorhom/bottom-sheet",
-    "animation": "react-native-reanimated",
-    "gesture": "react-native-gesture-handler"
-  },
-  "screens": [
-    {
-      "name": "Home",
-      "purpose": "Dashboard offering an immediate sense of comfort, showing today's mood check-in, current streak, and quick access to grounding exercises.",
-      "states": {
-        "loading": "Centered warm amber spinner.",
-        "empty": "N/A - Home is never fully empty.",
-        "error": "Card displaying a gentle error message with a retry button."
-      },
-      "layout": "Vertical scroll layout. Top section contains a cheerful greeting and streak badge. Below is a prominent, oversized 'How are you feeling today?' card (pill or rounded rect) acting as the main CTA for mood logging. Followed by a 2-column grid of rounded cards for 'Quick Actions' like 'Breathe', 'Journal', and 'Chat', separated by a gentle divider."
-    },
-    {
-      "name": "Mood Tracker",
-      "purpose": "Visualizes the user's mood history and allows logging new entries.",
-      "states": {
-        "loading": "Skeleton of the mood chart and list.",
-        "empty": "Illustration of an empty honey jar with 'Your mood history is waiting to be filled' and a primary 'Log Mood' button.",
-        "error": "Gentle error message 'Couldn't load mood history' with retry."
-      },
-      "layout": "Top section features a weekly/monthly calendar or chart with playful, colored mood indicators. Below is a vertical list of past mood entries displayed as chunky cards containing the mood emoji, time, and optional context tags. A sticky 'Log Mood' FAB at the bottom right."
-    },
-    {
-      "name": "Journal",
-      "purpose": "A private space for text entries, tags, and reflection.",
-      "states": {
-        "loading": "Skeleton list of journal entries.",
-        "empty": "Cozy notebook flatlay image with 'Start your first journal entry' text and CTA.",
-        "error": "Error loading journal message with a retry button."
-      },
-      "layout": "List view of past entries. Each card shows the date, a snippet of text, and pill-shaped tags. Floating Action Button (FAB) at the bottom for creating a new entry. The 'New Entry' screen is a distraction-free, full-screen input with soft surfaceTertiary background and clear typography."
-    },
-    {
-      "name": "Exercises",
-      "purpose": "Hub for guided exercises, breathing techniques, and grounding timers.",
-      "states": {
-        "loading": "Skeleton grid of exercise cards.",
-        "empty": "Illustration of calm zen stones with text 'No exercises available at the moment'.",
-        "error": "Error message with retry button."
-      },
-      "layout": "A 2-column grid of tactile cards (flexWrap layout). Each card features a warm, abstract background gradient or image with bold, clear titles ('4-7-8 Breathing', '5-Minute Meditation'). Clicking a card opens a full-screen timer/exercise view with a prominent, large circular timer and smooth animations."
-    },
-    {
-      "name": "Chat (Companion)",
-      "purpose": "An empathetic AI companion for supportive conversations.",
-      "states": {
-        "loading": "Chat interface skeleton with typing indicator.",
-        "empty": "Friendly greeting from the AI with 3 suggested conversation starters (e.g., 'I feel anxious', 'I want to vent').",
-        "error": "Message bubble indicating connection issue with a retry tap."
-      },
-      "layout": "Standard chat interface. User messages are right-aligned in brandTertiary bubbles, AI messages are left-aligned in surfaceSecondary bubbles. Sticky input field at the bottom within a KeyboardAvoidingView."
+    "icon_consistency": [
+      "Lucide React icons must adopt active theme highlight (Honey Amber #E68A00) when selected.",
+      "Icon colors match current active companion (Sage #8B5A2B, Zen #2C3E50, Sun #E6A15C).",
+      "Wrap icons in standardized icon containers with consistent stroke width (1.75px to 2px)."
+    ],
+    "rules": {
+      "tinted_neutrals": "Never pure black #000000 or pure white #FFFFFF. Tint neutrals with warm amber/brown undertones.",
+      "cta_usage": "Honey Amber #E68A00 is reserved for primary CTAs, active tab icons, progress meters, and reward highlights.",
+      "no_boxes": "Do not enclose text blocks in hard solid background boxes. Use transparent backgrounds with drop-shadow or soft edge vignettes."
     }
-  ],
-  "images": {
-    "meditation_bg": {
-      "url": "https://images.unsplash.com/photo-1604079681864-c6fbd7eb109c?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA1OTV8MHwxfHNlYXJjaHwyfHx3YXJtJTIwYWJzdHJhY3QlMjBtZWRpdGF0aW9uJTIwYmFja2dyb3VuZHxlbnwwfHx8fDE3ODk1MzA3MTZ8MA&ixlib=rb-4.1.0&q=85",
-      "alt": "Warm abstract meditation background with shifting sunset gradient"
+  },
+  "screens_and_backdrops": {
+    "onboarding_intro": {
+      "title": "Onboarding / Character Selection",
+      "image_url": "https://customer-assets-eiarnc6j.emergentagent.net/job_honey-pot-download/artifacts/my3urz28_image%20%281%29.jpg",
+      "companions": [
+        { "id": "sage", "name": "Sage", "color": "Brown Bear", "hex": "#8B5A2B" },
+        { "id": "zen", "name": "Zen", "color": "Black Bear", "hex": "#2C3E50" },
+        { "id": "sun", "name": "Sun", "color": "Sandy Bear", "hex": "#E6A15C" }
+      ],
+      "overlay_strategy": "Full-screen backdrop art with clearing selection placed STRICTLY UNDERNEATH bear graphic without covering the bear."
     },
-    "empty_journal": {
-      "url": "https://images.pexels.com/photos/6690207/pexels-photo-6690207.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
-      "alt": "Cozy flatlay with a cup of tea and a blank notebook"
+    "home_screen": {
+      "title": "Home Sanctuary & Time Clock",
+      "image_url": "https://customer-assets-eiarnc6j.emergentagent.net/job_honey-pot-download/artifacts/5egn2odw_image.jpg",
+      "animated_bear_target": true,
+      "living_elements": "Breathing bear pulse + floating night fireflies canvas overlay",
+      "overlay_strategy": "Storybook clearing stage with bear placed at center top, and clearing/actions positioned underneath."
     },
-    "empty_mood": {
-      "url": "https://images.unsplash.com/photo-1717144698901-f41f06c7c6a2?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA2ODl8MHwxfHNlYXJjaHwxfHxob25leSUyMGphciUyMGlsbHVzdHJhdGlvbiUyMGN1dGV8ZW58MHx8fHwxNzg5NTMwNzE1fDA&ixlib=rb-4.1.0&q=85",
-      "alt": "Glass jar filled with honey"
+    "nighttime_clock": {
+      "title": "Nighttime Clock & Sleep Sanctuary",
+      "image_url": "https://customer-assets-eiarnc6j.emergentagent.net/job_honey-pot-download/artifacts/0zx5hcq1_image%20%282%29.jpg",
+      "living_elements": "Animated drifting fireflies and sleeping bear breathing motion",
+      "overlay_strategy": "Night forest scene with floating fireflies, clock dial, soundscape toggles, and clean unboxed text."
+    },
+    "journaling": {
+      "title": "Daily Storybook Journal, Focus Areas & Gemini Prompts",
+      "image_url": "https://customer-assets-eiarnc6j.emergentagent.net/job_honey-pot-download/artifacts/g06vdg9l_file_000000008824722f9fa921e90cee820e.png",
+      "notebook_editor": "Professional native digital parchment editor component with clean line height, focus tags, and Gemini consent toggle.",
+      "overlay_strategy": "Native parchment paper editor with warm storybook borders, mood 1-10 sliders, and optional Gemini prompt generator."
+    },
+    "shop": {
+      "title": "Cozy Honey Shop & Cosmetics",
+      "image_url": "https://customer-assets-eiarnc6j.emergentagent.net/job_honey-pot-download/artifacts/ew8mq0yy_image%20%283%29.jpg",
+      "overlay_strategy": "Wooden cabin aesthetic background with honey pot currency counter, cosmetic items grid, and clean cardless action controls."
     }
+  },
+  "visual_enhancers": {
+    "texture": "Parchment paper subtle grain, rounded corners (16px to 24px), drop shadows for text without box containers",
+    "fireflies_canvas": "Lightweight animated particle canvas with yellow-amber glowing dots drifting gently",
+    "bear_breathing": "CSS / Framer motion breathing pulse loop (scale Y 1.00 to 1.03)",
+    "decorations": "Honey drop counter badge, storybook headers, leaf/pine icon accents"
+  },
+  "grids": {
+    "mobile_grid": "Single-column responsive container with 16px padding and 16px to 24px item gaps (gap-4 to gap-6)",
+    "bento_grid": "Asymmetric bento cards for mood deltas, coping exercises, shop items, and settings options"
+  },
+  "layouts": {
+    "onboarding": "Full screen intro backdrop -> Bear stage -> Clearing companion selection (UNDERNEATH bear) -> Start Sanctuary CTA",
+    "dashboard": "Top bar with Honey Pot balance & companion avatar -> Animated Bear visual stage (Breathing + Fireflies) -> Clearing selection underneath -> Quick actions -> Tab navigation",
+    "journaling": "Native Storybook Notebook Editor -> Mood Before (1-10) -> Focus Area selection chips -> Gemini AI prompt toggle (Consent based, no chatbot) -> Journal text body -> Save Entry",
+    "nighttime_clock": "Moonlit backdrop -> Drifting Fireflies -> Analog/Digital Clock display -> Nighttime breathing timer -> Soundscapes",
+    "shop": "Wooden cabin shop backdrop -> Honey Drop currency pill -> Outfits & Room items grid -> Redeem / Equip actions",
+    "settings": "Sanctuary preferences -> Sage/Zen/Sun active switch -> Gemini Consent setting -> Local JSON backup / restore buttons"
+  },
+  "motion": {
+    "micro_interactions": "Smooth 0.2s scale effect on button press, honey drop bounce animation on reward collect, smooth tab transitions",
+    "bear_idle_animation": "Framed Framer Motion continuous gentle breathing animation applied to active bear graphic",
+    "firefly_drift": "Continuous smooth random canvas drift for glowing firefly particles",
+    "accessibility": "Respect prefers-reduced-motion media query; pause idle bear sway/pulse and fireflies when reduced motion is preferred"
+  },
+  "accessibility": {
+    "contrast": "All text labels, controls, buttons, and inputs MUST meet WCAG AA (4.5:1 minimum contrast ratio). Use soft shadow effects or text vignetting for unboxed text over background art.",
+    "test_ids": "CRITICAL: EVERY interactive component, button, slider, input field, companion selector, focus chip, Gemini toggle, shop item, and tab bar icon MUST include a data-testid attribute in kebab-case format (e.g. data-testid='gemini-consent-toggle', data-testid='focus-chip-anxiety', data-testid='journal-mood-slider', data-testid='companion-select-sage')."
+  },
+  "media": {
+    "bear_visuals": "Single PNG bear character displayed in three color variants: Sage (Brown), Zen (Black), Sun (Sandy Gold)",
+    "image_urls": {
+      "bear_selected_animation": "https://customer-assets-eiarnc6j.emergentagent.net/job_honey-pot-download/artifacts/5egn2odw_image.jpg",
+      "onboarding_intro_bg": "https://customer-assets-eiarnc6j.emergentagent.net/job_honey-pot-download/artifacts/my3urz28_image%20%281%29.jpg",
+      "nighttime_clock_bg": "https://customer-assets-eiarnc6j.emergentagent.net/job_honey-pot-download/artifacts/0zx5hcq1_image%20%282%29.jpg",
+      "shop_bg": "https://customer-assets-eiarnc6j.emergentagent.net/job_honey-pot-download/artifacts/ew8mq0yy_image%20%283%29.jpg",
+      "journaling_storyboard": "https://customer-assets-eiarnc6j.emergentagent.net/job_honey-pot-download/artifacts/g06vdg9l_file_000000008824722f9fa921e90cee820e.png"
+    }
+  },
+  "3d_libraries": {
+    "selected": "None required. Use 2D CSS / Framer Motion SVG and canvas particle fireflies effects for storybook performance."
   },
   "instructions_to_main_agent": [
-    "Adopt the 'Tactile / Playful LIGHT' personality fully. Ensure all interactive elements feel chunky, touchable, and friendly.",
-    "Strict color adherence: Do NOT use any blues, purples, indigos, or cold grays. Stick entirely to the warm honey/amber/earthy palette provided.",
-    "Typography: Use 'Fredoka' for all headings and large text, and 'Nunito' for body and reading text to maintain readability while being playful.",
-    "Ensure all primary buttons are sticky at the bottom on scrollable pages (e.g., 'Log Mood', 'Save Entry').",
-    "Build the mood input as a playful, friction-free flow, utilizing bottom sheets or full-screen overlays with large emojis/sliders.",
-    "Do NOT use glassmorphism; use solid, warm, tactile layers and elevation (shadow tier 2) instead.",
-    "Always apply vertical linear gradients (surfaceInverse scrims) if placing text on top of images (e.g., exercise cards).",
-    "Wire haptics heavily into the interaction design: logging a mood, hitting a streak, or sending a chat should trigger satisfying tactile feedback."
+    "Target JavaScript (.js) files in React JS codebase; do not write TypeScript (.tsx).",
+    "Integrate Gemini AI Models via Emergent Universal Key (EMERGENT_KEY) strictly for consent-based optional journal prompt generation (sharing ONLY mood 1-10 & focus areas after user consent toggle). Keep chatbot REMOVED.",
+    "Eliminate solid/boxy background containers behind text elements across the app. Use professional storybook typography with subtle text shadows or vignetting.",
+    "Ensure clearing and companion selection controls sit strictly UNDERNEATH the bear stage area. Do not place buttons or interactive elements over the bear artwork.",
+    "Build the notebook option as a professional, consistent native digital editor (React parchment textarea component with line grid and focus tags) instead of static image mockups.",
+    "Implement continuous breathing pulse animation for the sleeping/idle bear graphic and a glowing firefly/lightning bug canvas particle effect for night/woodland scenes.",
+    "Maintain exact companion names: Sage (Brown Bear #8B5A2B), Zen (Black Bear #2C3E50), and Sun (Sandy Bear #E6A15C).",
+    "Preserve all existing local journal, mood shift deltas (1-10), tasks, shop, cosmetics, and local JSON backup functionality.",
+    "CRITICAL: Add data-testid attributes to every single button, form field, tab, slider, focus tag chip, consent toggle, and modal control for automated testing."
   ],
-  "haptics": {
-    "log_mood_success": "notificationSuccess",
-    "tab_press": "selection",
-    "primary_button_press": "impactLight",
-    "timer_complete": "notificationSuccess",
-    "send_chat": "impactMedium"
-  }
+  "UNIVERSAL GUIDELINES FOR MAIN AGENT": [
+    "Avoid generic cold tech aesthetics. Keep the storybook sanctuary atmosphere warm, parchment-textured, and inviting.",
+    "Never overlay buttons or controls on top of the companion bear artwork; place clearing selection controls underneath.",
+    "Keep text readable without heavy solid background boxes by using elegant text shadows or soft vignetting.",
+    "Always provide data-testid for all interactive components."
+  ]
 }

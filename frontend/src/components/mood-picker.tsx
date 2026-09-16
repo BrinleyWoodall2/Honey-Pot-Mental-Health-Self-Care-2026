@@ -1,0 +1,8 @@
+import { Pressable, View } from 'react-native';
+import { makeStyles, useTheme } from '../theme';
+import { Icon, T, layout } from './ui';
+export function MoodPicker({ id, value, onChange }: { id: string; value: number; onChange: (n: number) => void }) {
+  const s = useStyles(); const { colors } = useTheme();
+  return <View style={layout.gap}><View style={s.grid}>{Array.from({ length: 10 }, (_, i) => i + 1).map(n => <Pressable key={n} testID={`${id}-${n}`} accessibilityRole="radio" accessibilityLabel={`Mood ${n} out of 10`} accessibilityState={{ checked: value === n }} onPress={() => onChange(n)} style={({ pressed }) => [s.option, value === n && s.selected, pressed && s.pressed]}><T id={`${id}-${n}-value`} style={[s.number, { color: value === n ? colors.onBrand : colors.onSurface }]}>{n}</T></Pressable>)}</View><View style={layout.between}><View style={layout.row}><Icon name="cloud-rain" size={16} /><T id={`${id}-low-label`} kind="caption">Very low</T></View><View style={layout.row}><T id={`${id}-high-label`} kind="caption">Very good</T><Icon name="sun" size={16} /></View></View><T id={`${id}-selected`} kind="label">{value ? `You’re at ${value}/10. All feelings are welcome.` : 'Choose the number that feels closest.'}</T></View>;
+}
+const useStyles = makeStyles(c => ({ grid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', gap: 8 }, option: { width: '17.5%', minWidth: 44, minHeight: 50, borderWidth: 1, borderColor: c.borderStrong, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: c.surfaceSecondary }, selected: { backgroundColor: c.brand, borderColor: c.brandPrimary }, number: { fontSize: 19, backgroundColor: c.transparent }, pressed: { opacity: 0.7 } }));

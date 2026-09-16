@@ -1,0 +1,7 @@
+export type Profile = { bear: string; name: string; focus: string[]; therapy: string; createdAt: string };
+export type Member = { id: string; name: string };
+export type Journal = { id: string; createdAt: string; title: string; body: string; moodBefore: number; moodAfter: number; delta: number; tags: string[]; focus: string[]; prompt: string; promptSource?: 'local' | 'gemini'; promptModel?: string; author: string; unblend: { nearest: string; present: string; farther: string }; nestNote: string };
+export type Mood = { id: string; createdAt: string; score: number; note: string };
+export type Settings = { night: boolean; autoNight?: boolean; sound: boolean; gentle: boolean; reminders: boolean; reminderHour: number; systemNest: boolean; promptFlavor: string; largeText: boolean };
+export type Draft = Omit<Journal, 'createdAt' | 'delta' | 'focus' | 'prompt'> & { step: number; geminiPrompt?: string; geminiModel?: string };
+export type AppData = { version: 2; profile: Profile | null; journals: Journal[]; moods: Mood[]; xp: number; honey: number; activityDays: string[]; rewards: string[]; achievements: string[]; completed: { task: string; day: string }[]; customTasks: string[]; owned: string[]; equipped: string | null; members: Member[]; settings: Settings; draft: Draft | null };

@@ -1,0 +1,10 @@
+import { useEffect, useState } from 'react';
+import { Linking, Platform } from 'react-native';
+import * as SecureStore from 'expo-secure-store';
+import { Button, Card, Icon, T } from './ui';
+export function SupportCard({ prefix = 'support' }: { prefix?: string }) {
+  const [contact, setContact] = useState(''); const [error, setError] = useState('');
+  useEffect(() => { if (Platform.OS !== 'web') void SecureStore.getItemAsync('honey_emergency').then(v => setContact(v || '')).catch(() => setError('Your saved emergency contact could not be opened.')); }, []);
+  const open = async (url: string) => { try { await Linking.openURL(url); } catch { setError('This device could not open that service. Please use the number shown from a phone.'); } };
+  return <Card><Icon name="heart" /><T id={`${prefix}-heading`} kind="heading">You don’t have to hold this alone.</T><T id={`${prefix}-body`}>If you might act on thoughts of harm or are in immediate danger, contact local emergency services or go to the nearest emergency department.</T><T id={`${prefix}-us-label`} kind="label">United States</T><Button id={`${prefix}-call-988`} title="Call 988 · Suicide & Crisis Lifeline" icon="phone" onPress={() => open('tel:988')} /><Button id={`${prefix}-text-988`} title="Text 988" secondary onPress={() => open('sms:988')} /><Button id={`${prefix}-text-line`} title="Text HOME to 741741" secondary onPress={() => open(`sms:741741${Platform.OS === 'ios' ? '&' : '?'}body=HOME`)} /><T id={`${prefix}-outside-us`} kind="caption">Outside the US, use a local crisis service. Find country-specific support at findahelpline.com (opens your browser).</T><Button id={`${prefix}-international`} title="Find support in my country" secondary icon="external-link" onPress={() => open('https://findahelpline.com')} />{!!contact && <T id={`${prefix}-emergency-contact`}>Your saved contact: {contact}</T>}<T id={`${prefix}-disclaimer`} kind="caption">Honey Pot is not an emergency service and does not monitor entries. Local keyword reminders can miss distress or appear when not needed.</T>{!!error && <T id={`${prefix}-error`}>{error}</T>}</Card>;
+}

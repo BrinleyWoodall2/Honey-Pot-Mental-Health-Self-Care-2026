@@ -1,99 +1,14 @@
-import { useQuery } from "@tanstack/react-query";
-import { useRouter } from "expo-router";
-import FeatherIcon from "@react-native-vector-icons/feather";
-import {
-  ActivityIndicator,
-  FlatList,
-  Pressable,
-  Text,
-  View,
-} from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
-
-import { Exercise, listExercises } from "@/src/api";
-import { usesNativeTabs } from "@/src/navigation";
-import { makeStyles, radius, spacing, useTheme } from "@/src/theme";
-
-export default function ExercisesScreen() {
-  const router = useRouter();
-  const insets = useSafeAreaInsets();
-  const bottomChrome = usesNativeTabs ? insets.bottom : 0;
-  const styles = useStyles();
-  const { colors } = useTheme();
-
-  const q = useQuery({ queryKey: ["exercises"], queryFn: listExercises });
-
-  return (
-    <View style={[styles.root, { paddingTop: insets.top }]}>
-      <View style={styles.header}>
-        <Text style={styles.title}>Calm</Text>
-        <Text style={styles.subtitle}>Small, guided pauses for your day</Text>
-      </View>
-
-      {q.isLoading ? (
-        <ActivityIndicator color={colors.brandPrimary} style={{ marginTop: 40 }} />
-      ) : (
-        <FlatList
-          data={q.data ?? []}
-          keyExtractor={(item) => item.id}
-          numColumns={2}
-          columnWrapperStyle={{ gap: spacing.md, paddingHorizontal: spacing.lg }}
-          contentContainerStyle={{
-            paddingBottom: bottomChrome + spacing.xxl,
-            gap: spacing.md,
-          }}
-          renderItem={({ item }) => <ExerciseCard item={item} onPress={() => router.push({ pathname: "/exercise/[id]", params: { id: item.id } })} />}
-        />
-      )}
-    </View>
-  );
+import { useState } from 'react';
+import { View } from 'react-native';
+import { useRouter } from 'expo-router';
+import { DIVERSION_CATEGORIES, EXERCISES, slug } from '@/src/content';
+import { useHoney } from '@/src/store';
+import { Button, Card, Chip, Field, Icon, layout, Screen, T } from '@/src/components/ui';
+export default function SelfCare() {
+  const { data, today, complete, update, busy } = useHoney(); const router = useRouter(); const [category, setCategory] = useState('Quick Boost'); const [custom, setCustom] = useState('');
+  const activities = category === 'My little tasks' ? data.customTasks : DIVERSION_CATEGORIES[category];
+  const done = (task: string) => data.completed.some(c => c.task === task && c.day === today);
+  const add = async () => { const task = custom.trim(); if (!task) return; await update(d => ({ ...d, customTasks: d.customTasks.includes(task) ? d.customTasks : [...d.customTasks, task] })); setCustom(''); };
+  const suggested = data.profile?.focus.some(f => /Anxiety|Trauma|Anger/.test(f)) ? 'A gentle grounding practice might be a place to start.' : data.profile?.focus.some(f => /ADHD|Motivation|Depression/.test(f)) ? 'Try a stretch, a sip of water, or one tiny task.' : 'Pick what feels accessible today. You can skip anything.';
+  return <Screen id="self-care" title="Little acts of care" subtitle="At your pace, always"><Card><Icon name="feather" /><T id="care-recommendation">{suggested}</T><T id="care-disclaimer" kind="caption">Optional self-care ideas, not treatment. Adapt activities for your body, environment, and comfort.</T></Card><T id="guided-title" kind="heading">A guided pause</T>{EXERCISES.map(ex => <Card key={ex.id}><View style={layout.row}><Icon name={ex.category === 'Breathing' ? 'wind' : 'compass'} size={25} /><View style={layout.grow}><T id={`exercise-title-${ex.id}`} kind="label">{ex.title}</T><T id={`exercise-duration-${ex.id}`} kind="caption">{Math.round(ex.duration_sec / 60)} min · {ex.category}</T></View></View><Button id={`exercise-open-${ex.id}`} title="Take a moment" secondary onPress={() => router.push({ pathname: '/exercise/[id]', params: { id: ex.id } })} /></Card>)}<Button id="open-worry-skipping" title="Worry skipping · let a thought go" secondary icon="circle" onPress={() => router.push('/worry')} /><T id="diversions-title" kind="heading">Dopamine diversions</T><T id="diversions-note" kind="caption">Little changes of pace. {data.settings.gentle ? 'Choose what feels kind.' : '10 XP per activity, once per day. No pressure to finish them all.'}</T><View style={layout.wrap}>{[...Object.keys(DIVERSION_CATEGORIES), 'My little tasks'].map(cat => <Chip key={cat} id={`category-${slug(cat)}`} label={cat} selected={category === cat} onPress={() => setCategory(cat)} />)}</View>{activities.map((task, i) => <Card key={task}><View style={layout.row}><Icon name={done(task) ? 'check-circle' : 'circle'} /><T id={`activity-title-${slug(category)}-${i}`} style={layout.grow}>{task}</T></View><Button id={`complete-activity-${slug(category)}-${i}`} title={done(task) ? 'Completed today' : 'I did this'} icon={done(task) ? 'check' : 'plus'} secondary disabled={done(task) || busy} onPress={() => complete(task)} /></Card>)}{category === 'My little tasks' && <Card><Field id="custom-task-input" label="Something small, just for you" placeholder="Water my plant…" value={custom} onChangeText={setCustom} maxLength={100} /><Button id="custom-task-add" title="Add my task" icon="plus" disabled={!custom.trim()} loading={busy} onPress={add} /></Card>}</Screen>;
 }
-
-function ExerciseCard({ item, onPress }: { item: Exercise; onPress: () => void }) {
-  const styles = useStyles();
-  return (
-    <Pressable
-      testID={`exercise-card-${item.id}`}
-      onPress={onPress}
-      style={({ pressed }) => [
-        styles.card,
-        { backgroundColor: item.color },
-        pressed && { opacity: 0.9, transform: [{ scale: 0.98 }] },
-      ]}
-    >
-      <Text style={styles.category}>{item.category}</Text>
-      <Text style={styles.cardTitle}>{item.title}</Text>
-      <View style={styles.duration}>
-        <FeatherIcon name="clock" size={12} color="#431407" />
-        <Text style={styles.durationText}>{Math.round(item.duration_sec / 60)} min</Text>
-      </View>
-    </Pressable>
-  );
-}
-
-const useStyles = makeStyles((colors) => ({
-  root: { flex: 1, backgroundColor: colors.surface },
-  header: { paddingHorizontal: spacing.lg, paddingTop: spacing.lg, paddingBottom: spacing.md },
-  title: { color: colors.onSurface, fontSize: 28, fontWeight: "800" },
-  subtitle: { color: colors.muted, fontSize: 14, marginTop: 2 },
-  card: {
-    flex: 1,
-    minHeight: 160,
-    borderRadius: radius.lg,
-    padding: spacing.lg,
-    justifyContent: "space-between",
-  },
-  category: { color: "#7C2D12", fontSize: 11, fontWeight: "700", letterSpacing: 1, textTransform: "uppercase" },
-  cardTitle: { color: "#431407", fontSize: 18, fontWeight: "800", marginTop: spacing.sm },
-  duration: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 4,
-    backgroundColor: "rgba(255,255,255,0.6)",
-    alignSelf: "flex-start",
-    paddingHorizontal: spacing.sm,
-    paddingVertical: 4,
-    borderRadius: radius.pill,
-  },
-  durationText: { color: "#431407", fontSize: 12, fontWeight: "700" },
-}));
