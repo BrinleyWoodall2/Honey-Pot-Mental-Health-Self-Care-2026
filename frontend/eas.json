@@ -8,10 +8,71 @@
       "channel": "preview-updates",
       "android": {
         "buildType": "apk"
+      },
+      "ios": {
+        "buildType": "simulator"
+      }
+    },
+    "preview-aab": {
+      "distribution": "internal",
+      "channel": "preview-updates",
+      "android": {
+        "buildType": "aab"
+      },
+      "env": {
+        "EXPO_DEBUG": "true"
+      }
+    },
+    "production": {
+      "distribution": "store",
+      "channel": "production",
+      "android": {
+        "buildType": "aab"
+      },
+      "ios": {
+        "buildType": "archive"
+      },
+      "autoIncrement": true
+    },
+    "staging": {
+      "distribution": "store",
+      "channel": "staging",
+      "android": {
+        "buildType": "aab"
+      },
+      "ios": {
+        "buildType": "archive"
+      }
+    }
+  },
+  "submit": {
+    "production": {
+      "android": {
+        "serviceAccount": "keystore.json",
+        "track": "internal"
+      },
+      "ios": {
+        "appleId": "your-apple-id@example.com",
+        "ascAppId": "your-app-id",
+        "appleTeamId": "your-team-id"
+      }
+    },
+    "staging": {
+      "android": {
+        "serviceAccount": "keystore.json",
+        "track": "internal"
+      },
+      "ios": {
+        "appleId": "your-apple-id@example.com",
+        "ascAppId": "your-app-id",
+        "appleTeamId": "your-team-id"
       }
     }
   },
   "updates": {
-    "url": "https://expo.dev"
+    "url": "https://u.expo.dev/your-project-id"
+  },
+  "runtimeVersion": {
+    "policy": "nativeVersion"
   }
 }
