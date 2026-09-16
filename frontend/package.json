@@ -71,7 +71,7 @@
   },
   "devDependencies": {
     "@types/react": "19.2.10",
-    "@expo/eas-cli": "^12.0.0",
+    "eas-cli": "^12.0.0",
     "eslint": "9.25.0",
     "eslint-config-expo": "57.0.2",
     "expo-doctor": "1.19.8",
