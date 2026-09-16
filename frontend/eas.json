@@ -11,6 +11,9 @@
       },
       "ios": {
         "buildType": "simulator"
+      },
+      "env": {
+        "EXPO_DEBUG": "false"
       }
     },
     "preview-aab": {
@@ -27,12 +30,17 @@
       "distribution": "store",
       "channel": "production",
       "android": {
-        "buildType": "aab"
+        "buildType": "aab",
+        "gradleCommand": ":app:bundleRelease"
       },
       "ios": {
         "buildType": "archive"
       },
-      "autoIncrement": true
+      "autoIncrement": true,
+      "env": {
+        "EXPO_DEBUG": "false",
+        "NODE_ENV": "production"
+      }
     },
     "staging": {
       "distribution": "store",
@@ -42,6 +50,23 @@
       },
       "ios": {
         "buildType": "archive"
+      },
+      "env": {
+        "EXPO_DEBUG": "true"
+      }
+    },
+    "development": {
+      "distribution": "internal",
+      "channel": "development",
+      "android": {
+        "buildType": "apk"
+      },
+      "ios": {
+        "buildType": "simulator"
+      },
+      "env": {
+        "EXPO_DEBUG": "true",
+        "NODE_ENV": "development"
       }
     }
   },
@@ -54,7 +79,8 @@
       "ios": {
         "appleId": "your-apple-id@example.com",
         "ascAppId": "your-app-id",
-        "appleTeamId": "your-team-id"
+        "appleTeamId": "your-team-id",
+        "type": "app-store"
       }
     },
     "staging": {
@@ -65,7 +91,8 @@
       "ios": {
         "appleId": "your-apple-id@example.com",
         "ascAppId": "your-app-id",
-        "appleTeamId": "your-team-id"
+        "appleTeamId": "your-team-id",
+        "type": "app-store"
       }
     }
   },
