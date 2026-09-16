@@ -47,6 +47,12 @@ A warm, empathetic mobile app designed to support your mental wellness journey w
 
 ### **Settings** ⚙️
 - **Focus Areas Setup** - Choose which issues to track (15+ options)
+- **Wellness Notifications** - Customizable reminders (optional)
+  - **Pill Reminders** - Set medication or supplement reminders (optional opt-in)
+  - **Cycle Tracking** - Link reminders to your cycle (data not stored, local-only)
+  - **Affirmation Notifications** - Daily affirmations sent as push notifications
+  - **Journal Prompts** - Gentle reminders to check in and journal
+  - **Problem Flagging Alerts** - Get reminded to reflect on flagged issues
 - **Local Backups** - Manual export/import of journal data
 - **Privacy Controls** - All data stays on your device
 - **Cloud Sync** - Disabled by default (manual only when configured)
@@ -89,9 +95,10 @@ A warm, empathetic mobile app designed to support your mental wellness journey w
    - Tap **Open** to launch the app
 
 4. **First Launch**
-   - Grant necessary permissions (storage for local data)
+   - Grant necessary permissions (storage for local data, notifications)
    - **Bear Setup** - Choose your companion (Sage, Rocky, or Bolt)
    - **Focus Areas** - Select the issues you want to track
+   - **Notification Settings** - Enable wellness reminders (optional)
    - Start your mental health journey! 🌟
    - Internet is optional — use locally first, connect for AI insights when needed
 
@@ -111,6 +118,7 @@ A warm, empathetic mobile app designed to support your mental wellness journey w
 - **Framework:** React Native CLI (native build)
 - **Local Database:** WatermelonDB or SQLite
 - **Secure Storage:** react-native-keychain (for PluralKit tokens, if used)
+- **Notifications:** @react-native-firebase/messaging or expo-notifications (for push)
 - **File System:** react-native-fs, react-native-document-picker
 - **Optional Local AI:** Llama.rn or PocketPal (for offline Claude-like insights)
 
@@ -138,6 +146,7 @@ A warm, empathetic mobile app designed to support your mental wellness journey w
      ```
      REACT_APP_CLAUDE_KEY=your-key-here
      REACT_APP_PLURALKIT_SECURE_STORAGE=true
+     REACT_APP_NOTIFICATIONS_ENABLED=true
      ```
 
 ---
@@ -219,6 +228,29 @@ Changes to files automatically reload on your connected device — no restart ne
   honeyDropsEarned: number;
 }
 
+// Wellness Reminders (NEW)
+{
+  id: string;
+  type: 'pill' | 'affirmation' | 'journal_prompt' | 'problem_flag';
+  enabled: boolean;
+  time: string; // HH:MM format
+  frequency: 'daily' | 'every_other_day' | 'weekly' | 'custom';
+  daysOfWeek?: number[]; // 0-6 (Sunday-Saturday)
+  cycleLinked?: boolean; // For pill reminders only
+  cyclePhase?: 'follicular' | 'ovulation' | 'luteal' | 'menstrual'; // Not stored permanently
+  content?: string; // For affirmations
+  lastSentAt?: number; // timestamp
+}
+
+// Local Cycle Data (TEMPORARY - Session Only)
+{
+  userId: string;
+  cycleStartDate?: number; // timestamp
+  cycleLength?: number; // days
+  lastPeriodDate?: number; // timestamp
+  // Note: This data is NOT persisted to disk or cloud - only used for current session
+}
+
 // Local Backups
 {
   version: string;
@@ -226,8 +258,37 @@ Changes to files automatically reload on your connected device — no restart ne
   journals: JournalEntry[];
   companions: Companion;
   focusAreas: FocusAreas;
+  reminders: WellnessReminder[];
 }
 ```
+
+---
+
+## 🔔 Notification Features (NEW)
+
+### Pill Reminders
+- **Opt-in feature** - Users can enable/disable at any time
+- Set time for daily medication or supplement reminders
+- **Optional Cycle Linking** - Reminder patterns can adapt to cycle phases
+- **Privacy-First** - Cycle data is NOT stored permanently; local session only
+- Users control when reminders appear
+
+### Affirmation Notifications
+- Receive daily affirmations tailored to your mood and focus areas
+- Customizable frequency and time
+- Encouraging messages from your bear companion
+- Earn small Honey Drop bonuses for engaging with affirmations
+
+### Journal Problem Reminders
+- Get gentle nudges to journal when you've flagged entries
+- Reminders acknowledge your struggles and offer support
+- Customizable frequency to avoid overwhelm
+
+### Privacy & Data Security
+- **No cycle data stored** - Local-only, cleared after session
+- All reminder settings encrypted in local storage
+- No server tracking of reminder engagement
+- Users can delete all reminder history at any time
 
 ---
 
@@ -246,6 +307,10 @@ Changes to files automatically reload on your connected device — no restart ne
 - **Plurality Support** - Optional PluralKit integration for system members
 - **Local Mood Deltas** - Track before/after mood shifts from journaling
 - **Focus Area Selector** - Choose from 15+ issue categories to track
+- **🆕 Pill Reminders** - Optional medication/supplement tracking (cycle-linkable, data not stored)
+- **🆕 Affirmation Notifications** - Receive daily encouragement and affirmations
+- **🆕 Journal Problem Reminders** - Get nudged to journal on flagged issues
+- **🆕 Customizable Notification Settings** - Full user control over reminder frequency and timing
 
 ### 🎨 Design Improvements
 - Forest-and-bear artwork throughout app
@@ -258,6 +323,7 @@ Changes to files automatically reload on your connected device — no restart ne
 - **Native React Native Build** - No Expo dependency
 - **Local-First Data Storage** - WatermelonDB or SQLite (all on-device)
 - **Secure Keychain Storage** - PluralKit tokens stored safely
+- **Push Notification System** - Firebase Cloud Messaging or Expo Notifications
 - **Manual Export/Import** - User-controlled backups via JSON
 - **Optional Local AI** - Llama.rn for offline AI capabilities
 - **Selective AI Activation** - Claude API only called when needed
@@ -275,7 +341,7 @@ Honey-Pot-Mental-Health-Self-Care-2026/
 │   │   │   ├── Pond.tsx            # Journal tab
 │   │   │   ├── Calm.tsx            # Exercises & activities
 │   │   │   ├── Shop.tsx            # Honey Drops shop
-│   │   │   └── Settings.tsx        # Bear, focus areas, backups
+│   │   │   └── Settings.tsx        # Bear, focus areas, backups, notifications
 │   │   ├── memory/                 # PRD and documentation
 │   │   └── ...
 │   ├── src/
@@ -284,6 +350,7 @@ Honey-Pot-Mental-Health-Self-Care-2026/
 │   │   ├── hooks/                  # Custom React hooks
 │   │   ├── storage/                # WatermelonDB/SQLite setup
 │   │   ├── utils/                  # Prompt generation, mood deltas
+│   │   ├── notifications/          # Reminder & notification logic
 │   │   ├── ai/                     # Optional AI integration
 │   │   └── plurality/              # PluralKit API helpers
 │   ├── android/                    # Android native code
@@ -319,6 +386,12 @@ Honey-Pot-Mental-Health-Self-Care-2026/
 - Ensure internet connection is active
 - Check entry is flagged for AI analysis
 
+### Notifications not working
+- Verify notification permissions are granted (Settings > Apps > Honey Pot)
+- Check that reminders are enabled in Settings
+- Ensure device is not in Do Not Disturb mode
+- Restart the app if notifications were recently enabled
+
 ### PluralKit integration not syncing
 - Verify secure token storage is set up (react-native-keychain)
 - Check PluralKit API is accessible
@@ -329,10 +402,10 @@ Honey-Pot-Mental-Health-Self-Care-2026/
 ## 📋 Next Steps (Planned Features)
 
 - ✅ **Advanced Export** - Sync with cloud storage services
-- ✅ **Push Notifications** - Daily wellness reminders
 - ✅ **Mood Analytics** - Trends and patterns over time
 - ✅ **Custom Bear Artwork** - User-created companions
 - ✅ **Social Features** - Optional group journaling with privacy controls
+- ✅ **Reminder Analytics** - See patterns in when you engage with reminders
 
 ---
 
@@ -369,6 +442,7 @@ For issues, feature requests, or questions:
 - **[Claude AI Documentation](https://docs.anthropic.com/)**
 - **[PluralKit API](https://pluralkit.me/api)**
 - **[Llama.rn (Local AI)](https://github.com/talitaransn/llama.rn)**
+- **[Firebase Cloud Messaging](https://firebase.google.com/docs/cloud-messaging)**
 
 ---
 
