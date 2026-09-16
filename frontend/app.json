@@ -1,15 +1,23 @@
 {
   "expo": {
     "name": "Honey Pot",
-    "slug": "frontend",
+    "slug": "honey-pot-mental-health",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/storybook/app-icon.png",
     "scheme": "frontend",
     "userInterfaceStyle": "automatic",
+    "splash": {
+      "image": "./assets/storybook/app-icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#F8E6BF"
+    },
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.emergent.honeypotdownload.jp1sm2"
+      "bundleIdentifier": "com.emergent.honeypotdownload.jp1sm2",
+      "config": {
+        "usesNonExemptEncryption": false
+      }
     },
     "android": {
       "adaptiveIcon": {
@@ -19,7 +27,8 @@
       "package": "com.emergent.honeypotdownload.jp1sm2",
       "allowBackup": false,
       "permissions": ["android.permission.POST_NOTIFICATIONS"],
-      "blockedPermissions": ["android.permission.RECORD_AUDIO"]
+      "blockedPermissions": ["android.permission.RECORD_AUDIO"],
+      "googleServicesFile": "./google-services.json"
     },
     "web": {
       "bundler": "metro",
@@ -45,12 +54,21 @@
       "@react-native-vector-icons/feather",
       "expo-sqlite",
       "expo-sharing",
-      ["expo-audio", {"microphonePermission": false, "recordAudioAndroid": false}],
+      [
+        "expo-audio",
+        {
+          "microphonePermission": false,
+          "recordAudioAndroid": false
+        }
+      ],
       "expo-notifications",
       "expo-document-picker"
     ],
     "experiments": {
       "typedRoutes": true
-    }
+    },
+    "assetBundlePatterns": [
+      "**/*"
+    ]
   }
 }
