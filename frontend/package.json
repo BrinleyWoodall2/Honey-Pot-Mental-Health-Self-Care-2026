@@ -23,7 +23,8 @@
     "push-update-staging": "npx eas update --branch staging",
     "eas-login": "npx eas login",
     "eas-whoami": "npx eas whoami",
-    "build-status": "npx eas build:list"
+    "build-status": "npx eas build:list",
+    "eas-build-pre-install": "npm install --legacy-peer-deps --no-audit --no-fund"
   },
   "dependencies": {
     "@expo/metro-runtime": "57.0.15",

@@ -11,7 +11,13 @@
     "preview": {
       "distribution": "internal",
       "android": {
-        "buildType": "apk"
+        "buildType": "apk",
+        "env": {
+          "NPM_CONFIG_LEGACY_PEER_DEPS": "true"
+        }
+      },
+      "cache": {
+        "disabled": true
       }
     },
     "production": {}
