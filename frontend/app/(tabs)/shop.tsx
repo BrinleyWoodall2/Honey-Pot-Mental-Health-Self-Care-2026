@@ -1,12 +1,66 @@
-import { useState } from 'react';
-import { View } from 'react-native';
-import { SHOP_ITEMS } from '@/src/content';
-import { useHoney } from '@/src/store';
-import { Button, Card, Icon, layout, Screen, T } from '@/src/components/ui';
-import { CabinBanner } from '@/src/components/scene';
-import { Confirm } from '@/src/components/confirm';
-export default function Shop() {
-  const { data, buy, busy } = useHoney(); const [selected, setSelected] = useState<string | null>(null); const [message, setMessage] = useState(''); const item = SHOP_ITEMS.find(i => i.id === selected);
-  const purchase = async () => { if (!item) return; await buy(item.id); setMessage(`${item.title} is now in your clearing.`); setSelected(null); };
-  return <Screen id="shop" title="The Bear Shop" subtitle="Little treasures for your clearing"><CabinBanner shop /><Card><View style={layout.between}><View style={layout.row}><Icon name="droplet" /><T id="shop-honey-balance" kind="heading">{data.honey} Honey Drops</T></View><Icon name="shopping-bag" /></View><T id="shop-economy-note" kind="caption">Every 100 XP fills your pot and earns 1 drop. No money, no purchases, no rush—just care you’ve given yourself.</T></Card>{!!message && <T id="shop-confirmation" kind="label">{message}</T>}{SHOP_ITEMS.map(i => { const owned = data.owned.includes(i.id); const equipped = data.equipped === i.id; return <Card key={i.id}><View style={layout.row}><Icon name={i.icon} size={36} /><View style={layout.grow}><T id={`shop-${i.id}-title`} kind="heading">{i.title}</T><T id={`shop-${i.id}-description`} kind="caption">{i.note}</T></View></View><T id={`shop-${i.id}-price`} kind="label">{owned ? 'Yours to keep' : `${i.cost} Honey ${i.cost === 1 ? 'Drop' : 'Drops'}`}</T><Button id={`shop-${i.id}-action`} title={equipped ? 'Remove from clearing' : owned ? 'Place in my clearing' : data.honey < i.cost ? `Keep growing · ${i.cost - data.honey} more needed` : 'Bring this home'} secondary={owned} disabled={busy || (!owned && data.honey < i.cost)} onPress={async () => { if (owned) { await buy(i.id); setMessage(equipped ? 'Charm tucked away safely.' : `${i.title} is now in your clearing.`); } else setSelected(i.id); }} /></Card>; })}<T id="shop-cosmetics-note" kind="caption">Charms decorate your bear’s clearing. They never lock away self-care tools.</T><Confirm visible={!!item} id="shop-purchase" title="Bring a little treasure home?" message={`${item?.title} costs ${item?.cost} Honey Drops. It will appear beside your bear.`} confirm="Use my Honey Drops" onConfirm={purchase} onCancel={() => setSelected(null)} busy={busy} /></Screen>;
+import React from 'react';
+import { View, StyleSheet } from 'react-native';
+import { T } from '@/src/components/ui';
+
+export default function ShopScreen() {
+  return (
+    <View style={styles.container}>
+      <View style={styles.cabinInterior}>
+        <View style={styles.shelf}>
+          <View style={styles.itemBox}><T style={styles.itemIcon}>🧣</T></View>
+          <View style={styles.itemBox}><T style={styles.itemIcon}>👓</T></View>
+          <View style={styles.itemBox}><T style={styles.itemIcon}>🍯</T></View>
+        </View>
+
+        <View style={styles.banner}>
+          <T style={styles.bannerText}>Coming Soon!</T>
+        </View>
+
+        <T kind="caption" style={styles.subtitle}>
+          Save up your Honey Drops. Cozy accessories are arriving soon!
+        </T>
+      </View>
+    </View>
+  );
 }
+
+const styles = StyleSheet.create({
+  container: { flex: 1, backgroundColor: '#3A2818', justifyContent: 'center', padding: 20 },
+  cabinInterior: {
+    backgroundColor: '#523A24',
+    borderRadius: 20,
+    borderWidth: 3,
+    borderColor: '#2D1E11',
+    padding: 24,
+    alignItems: 'center',
+    gap: 20,
+  },
+  shelf: {
+    flexDirection: 'row',
+    gap: 16,
+    justifyContent: 'center',
+    width: '100%',
+    paddingBottom: 16,
+    borderBottomWidth: 4,
+    borderBottomColor: '#2D1E11',
+  },
+  itemBox: {
+    width: 70,
+    height: 70,
+    backgroundColor: '#735234',
+    borderRadius: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  itemIcon: { fontSize: 30 },
+  banner: {
+    backgroundColor: '#F5EADB',
+    borderWidth: 2,
+    borderColor: '#CBB294',
+    paddingHorizontal: 24,
+    paddingVertical: 10,
+    borderRadius: 14,
+  },
+  bannerText: { fontSize: 18, fontWeight: 'bold', color: '#4A3319' },
+  subtitle: { textAlign: 'center', color: '#D2BBA0', fontSize: 13 },
+});

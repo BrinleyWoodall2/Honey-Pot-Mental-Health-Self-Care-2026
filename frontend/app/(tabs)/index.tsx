@@ -1,25 +1,176 @@
-import { Pressable, View } from 'react-native';
+import React, { useState, useEffect } from 'react';
+import { View, StyleSheet, TouchableOpacity, ScrollView, Image, ImageBackground } from 'react-native';
 import { useRouter } from 'expo-router';
-import { useHoney } from '@/src/store';
-import { AFFIRMATIONS } from '@/src/content';
-import { Button, Card, Icon, layout, Screen, T } from '@/src/components/ui';
-import { Scene } from '@/src/components/scene';
-import { ProgressPot } from '@/src/components/progress-pot';
-import { makeStyles } from '@/src/theme';
-export default function Home() {
-  const { data, today } = useHoney(); const router = useRouter(); const s = useStyles();
-  const index = [...today].reduce((a, c) => a + c.charCodeAt(0), 0) % AFFIRMATIONS.length;
-  const last = data.moods[0]; const nest = data.journals.find(j => j.nestNote)?.nestNote;
-  return <Screen id="home" title="Your clearing" subtitle="HONEY POT · A little care, every day" right={<Pressable testID="home-support" accessibilityRole="button" accessibilityLabel="Support resources" style={s.support} onPress={() => router.push('/support')}><Icon name="heart" size={19} /></Pressable>}>
-    <Scene />
-    <View style={layout.row}><Button id="home-journal" title="Write a little" icon="edit-3" onPress={() => router.push('/journal-entry')} style={layout.grow} /><Button id="home-check-in" title="Check in" icon="sun" secondary onPress={() => router.push('/mood-log')} style={layout.grow} /></View>
-    <Card style={s.affirmation}><View style={layout.row}><Icon name="sunrise" size={17} /><T id="affirmation-label" kind="caption" style={s.overline}>A LITTLE REMINDER</T></View><T id="daily-affirmation" kind="heading" style={s.quote}>{AFFIRMATIONS[index]}</T><T id="daily-affirmation-secondary" kind="caption">{AFFIRMATIONS[(index + 3) % AFFIRMATIONS.length]}</T><T id="daily-affirmation-tertiary" kind="caption">{AFFIRMATIONS[(index + 6) % AFFIRMATIONS.length]}</T></Card>
-    <ProgressPot />
-    {last && <Card><View style={layout.between}><T id="last-mood-label" kind="label">Your last check-in</T><T id="last-mood-score" kind="heading">{last.score}/10</T></View><T id="last-mood-date" kind="caption">{new Date(last.createdAt).toLocaleString()}</T>{!!last.note && <T id="last-mood-note">{last.note}</T>}</Card>}
-    {data.settings.systemNest && !!nest && <Card><T id="home-nest-title" kind="heading">A note in the nest</T><T id="home-nest-note">{nest}</T></Card>}
-    <View style={layout.between}><T id="home-small-steps-title" kind="heading">Small steps, softer days.</T><Icon name="feather" /></View>
-    <View style={s.grid}><Button id="home-activities" title="Complete a task" icon="check-circle" secondary onPress={() => router.push('/(tabs)/exercises')} style={s.gridButton} /><Button id="home-shop" title="Bear Shop" icon="shopping-bag" secondary onPress={() => router.push('/(tabs)/shop')} style={s.gridButton} /><Button id="home-progress" title="My progress" icon="bar-chart-2" secondary onPress={() => router.push('/progress')} style={s.gridButton} /><Button id="home-settings" title="My preferences" icon="sliders" secondary onPress={() => router.push('/(tabs)/settings')} style={s.gridButton} /></View>
-    <T id="home-privacy-note" kind="caption" style={s.footer}>Just you, your bear, and a little room to grow. Saved on your device.</T>
-  </Screen>;
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { T } from '@/src/components/ui';
+
+export default function ClearingScreen() {
+  const router = useRouter();
+  const [isNight, setIsNight] = useState(false);
+  const [bearIndex, setBearIndex] = useState(0);
+  const bears: Array<'Sun' | 'Zen' | 'Sage'> = ['Sun', 'Zen', 'Sage'];
+
+  useEffect(() => {
+    (async () => {
+      const savedNight = await AsyncStorage.getItem('honey_night_mode');
+      if (savedNight !== null) setIsNight(JSON.parse(savedNight));
+    })();
+  }, []);
+
+  const currentBear = bears[bearIndex];
+
+  const cycleBear = () => {
+    setBearIndex((prev) => (prev + 1) % bears.length);
+  };
+
+  const getBearGreeting = () => {
+    if (currentBear === 'Sun') return 'Sun is soaking in the warm clearing breeze.';
+    if (currentBear === 'Zen') return 'Zen sits quietly near the moss-covered stone.';
+    return 'Sage rests beneath the pine canopy.';
+  };
+
+  const getBearArtwork = () => {
+    switch (currentBear) {
+      case 'Sun':
+        return isNight 
+          ? require('../../assets/images/sun-night.png') 
+          : require('../../assets/images/sun-day.png');
+      case 'Zen':
+        return isNight 
+          ? require('../../assets/images/zen-night.png') 
+          : require('../../assets/images/zen-day.png');
+      case 'Sage':
+        return isNight 
+          ? require('../../assets/images/sage-night.png') 
+          : require('../../assets/images/sage-day.png');
+      default:
+        return require('../../assets/images/sun-day.png');
+    }
+  };
+
+  return (
+    <ImageBackground 
+      source={isNight ? require('../../assets/images/edited-image.jpg') : require('../../assets/images/forest.jpg')} 
+      style={styles.container}
+      resizeMode="cover"
+    >
+      <View style={[styles.overlay, { backgroundColor: isNight ? 'rgba(15, 23, 30, 0.45)' : 'rgba(36, 51, 37, 0.25)' }]}>
+        <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
+          {/* Header Controls */}
+          <View style={styles.topRow}>
+            <TouchableOpacity style={styles.pillTag} onPress={cycleBear}>
+              <T kind="caption" style={styles.tagText}>Companion: {currentBear}</T>
+            </TouchableOpacity>
+
+            <TouchableOpacity 
+              style={styles.pillTag} 
+              onPress={() => setIsNight(!isNight)}
+            >
+              <T kind="caption" style={styles.tagText}>{isNight ? 'Night' : 'Day'}</T>
+            </TouchableOpacity>
+          </View>
+
+          {/* Bear Mascot Card */}
+          <View style={styles.mascotCard}>
+            <Image 
+              source={getBearArtwork()} 
+              style={styles.bearArtwork} 
+              resizeMode="contain"
+            />
+            <T kind="heading" style={styles.mascotName}>{currentBear}</T>
+            <T kind="caption" style={styles.mascotStatus}>{getBearGreeting()}</T>
+          </View>
+
+          {/* Daily Sanctuary Card */}
+          <View style={styles.packCard}>
+            <T kind="heading" style={styles.packTitle}>Today's Sanctuary</T>
+            <T kind="caption" style={styles.packBody}>
+              Gentle diversions and reflective journaling ready. No scores, no streaks, just your quiet space.
+            </T>
+          </View>
+
+          {/* Clean Navigation Grid */}
+          <View style={styles.menuGrid}>
+            <View style={styles.row}>
+              <TouchableOpacity style={styles.woodBtn} onPress={() => router.push('/(tabs)/calm')}>
+                <T style={styles.btnText}>Diversions</T>
+              </TouchableOpacity>
+              <TouchableOpacity style={styles.woodBtn} onPress={() => router.push('/journal-entry')}>
+                <T style={styles.btnText}>Leaf Journal</T>
+              </TouchableOpacity>
+            </View>
+
+            <View style={styles.row}>
+              <TouchableOpacity style={styles.woodBtn} onPress={() => router.push('/(tabs)/shop')}>
+                <T style={styles.btnText}>Bear Post</T>
+              </TouchableOpacity>
+              <TouchableOpacity style={styles.woodBtn} onPress={() => router.push('/(tabs)/settings')}>
+                <T style={styles.btnText}>Settings</T>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </ScrollView>
+      </View>
+    </ImageBackground>
+  );
 }
-const useStyles = makeStyles(c => ({ support: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: c.border, borderRadius: 22 }, affirmation: { backgroundColor: c.brandTertiary, borderColor: c.border }, quote: { fontSize: 23, lineHeight: 33 }, overline: { letterSpacing: 1.3, fontSize: 10 }, grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 }, gridButton: { width: '48%', minHeight: 70, paddingHorizontal: 10 }, footer: { textAlign: 'center' } }));
+
+const styles = StyleSheet.create({
+  container: { flex: 1 },
+  overlay: { flex: 1 },
+  scroll: { padding: 20, paddingTop: 56, gap: 16, alignItems: 'center' },
+  topRow: { width: '100%', flexDirection: 'row', justifyContent: 'space-between' },
+  pillTag: {
+    backgroundColor: 'rgba(26, 17, 11, 0.65)',
+    paddingHorizontal: 14,
+    paddingVertical: 7,
+    borderRadius: 20,
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.12)',
+  },
+  tagText: { color: '#EDE3D2', fontSize: 13, fontWeight: '600' },
+  mascotCard: {
+    width: '100%',
+    backgroundColor: 'rgba(26, 17, 11, 0.45)',
+    borderRadius: 24,
+    borderWidth: 1.5,
+    borderColor: 'rgba(255, 159, 0, 0.3)',
+    paddingVertical: 24,
+    paddingHorizontal: 16,
+    alignItems: 'center',
+  },
+  bearArtwork: {
+    width: 170,
+    height: 170,
+    marginBottom: 10,
+  },
+  mascotName: { fontSize: 24, color: '#EDE3D2', fontWeight: 'bold' },
+  mascotStatus: { textAlign: 'center', color: '#D2DDD0', lineHeight: 20, marginTop: 4 },
+  packCard: {
+    width: '100%',
+    backgroundColor: 'rgba(214, 226, 209, 0.92)',
+    borderRadius: 18,
+    borderWidth: 1.5,
+    borderColor: '#9BB295',
+    padding: 18,
+  },
+  packTitle: { color: '#243325', fontSize: 17, fontWeight: 'bold' },
+  packBody: { color: '#3A4D39', lineHeight: 21, fontSize: 14, marginTop: 4 },
+  menuGrid: { width: '100%', gap: 12, marginTop: 4 },
+  row: { flexDirection: 'row', gap: 12 },
+  woodBtn: {
+    flex: 1,
+    backgroundColor: '#E7C996',
+    borderWidth: 2,
+    borderColor: '#B88B4A',
+    borderRadius: 16,
+    paddingVertical: 16,
+    alignItems: 'center',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.15,
+    shadowRadius: 4,
+    elevation: 3,
+  },
+  btnText: { color: '#2E1F11', fontWeight: 'bold', fontSize: 16, letterSpacing: 0.3 },
+});

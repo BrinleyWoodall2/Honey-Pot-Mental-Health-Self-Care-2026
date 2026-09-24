@@ -1,34 +1,116 @@
-import { useEffect, useState } from 'react';
-import { Platform, Switch, View } from 'react-native';
+import React, { useState, useEffect } from 'react';
+import { View, StyleSheet, ScrollView, Switch, TouchableOpacity } from 'react-native';
 import { useRouter } from 'expo-router';
-import * as SecureStore from 'expo-secure-store';
-import { useAudioPlayer } from 'expo-audio';
-import { useHoney } from '@/src/store';
-import { useTheme } from '@/src/theme';
-import { configureReminder } from '@/src/reminders';
-import { Button, Card, Field, Icon, layout, Screen, T } from '@/src/components/ui';
-import { CabinBanner } from '@/src/components/scene';
-import { Confirm } from '@/src/components/confirm';
-function SettingToggle({ id, title, note, value, change, disabled }: { id: string; title: string; note: string; value: boolean; change: (value: boolean) => void; disabled?: boolean }) {
-  const { colors } = useTheme(); return <View style={layout.row}><View style={layout.grow}><T id={`${id}-title`} kind="label">{title}</T><T id={`${id}-note`} kind="caption">{note}</T></View><Switch testID={id} accessibilityLabel={title} value={value} onValueChange={change} disabled={disabled} trackColor={{ false: colors.borderStrong, true: colors.brandPrimary }} thumbColor={colors.surfaceSecondary} /></View>;
-}
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { T } from '@/src/components/ui';
+
 export default function SettingsScreen() {
-  const { data, settings, reset, busy } = useHoney(); const router = useRouter(); const player = useAudioPlayer(require('../../assets/storybook/chime.wav'));
-  const { scheme } = useTheme();
-  const [message, setMessage] = useState(''); const [error, setError] = useState(''); const [resetVisible, setResetVisible] = useState(false); const [working, setWorking] = useState(false);
-  const [contact, setContact] = useState(''); const [flavor, setFlavor] = useState(data.settings.promptFlavor); const [hour, setHour] = useState(String(data.settings.reminderHour));
-  useEffect(() => { setFlavor(data.settings.promptFlavor); setHour(String(data.settings.reminderHour)); }, [data.settings.promptFlavor, data.settings.reminderHour]);
-  useEffect(() => { if (Platform.OS !== 'web') void SecureStore.getItemAsync('honey_emergency').then(v => setContact(v || '')).catch(() => setError('Your emergency contact could not be opened.')); }, []);
-  const run = async (fn: () => Promise<void>) => { setWorking(true); setError(''); setMessage(''); try { await fn(); } catch (e) { setError(e instanceof Error ? e.message : 'This setting could not be saved. Please retry.'); } finally { setWorking(false); } };
-  const reminder = (enabled: boolean) => run(async () => { const value = Number(hour); if (!/^\d{1,2}$/.test(hour) || value < 0 || value > 23) throw new Error('Choose a reminder hour from 0 to 23.'); await configureReminder(enabled, value); await settings({ reminders: enabled, reminderHour: value }); setMessage(enabled ? `Daily local reminder set for ${String(value).padStart(2, '0')}:00.` : 'Local reminders are off.'); });
-  const clear = () => run(async () => { await configureReminder(false, 0); if (Platform.OS !== 'web') await SecureStore.deleteItemAsync('honey_emergency'); await reset(); setResetVisible(false); router.replace('/onboarding'); });
-  return <Screen id="settings" title="Your cozy corner" subtitle="Make yourself at home"><CabinBanner /><Card><View style={layout.row}><Icon name="feather" size={26} /><View style={layout.grow}><T id="settings-bear-name" kind="heading">{data.profile?.name || 'Your bear'}</T><T id="settings-bear-type" kind="caption">{data.profile?.bear} · {data.profile?.therapy}</T></View></View><T id="settings-focus-areas" kind="caption">{data.profile?.focus.join(' · ')}</T><Button id="edit-profile" title="Bear, focus & reflection style" secondary icon="edit-2" onPress={() => router.push('/onboarding')} /></Card>
-    <Card><T id="preferences-heading" kind="heading">Settle in</T><SettingToggle id="settings-auto-night" title="Follow the local clock" note="Sleeping forest from 8 pm to 6 am. Daytime clearing otherwise." value={data.settings.autoNight === true} disabled={busy} change={autoNight => { void run(() => settings({ autoNight })); }} /><SettingToggle id="settings-night" title="Night forest" note="Choose day or night manually; this turns clock mode off." value={scheme === 'dark'} disabled={busy} change={night => { void run(() => settings({ night, autoNight: false })); }} /><SettingToggle id="settings-sound" title="Gentle sounds" note="A soft chime when you earn care XP." value={data.settings.sound} disabled={busy} change={sound => { void run(async () => { await settings({ sound }); if (sound) { await player.seekTo(0); player.play(); } }); }} /><SettingToggle id="settings-gentle" title="Gentle mode" note="Hide XP, streaks, and milestones. Care still counts." value={data.settings.gentle} disabled={busy} change={gentle => { void run(() => settings({ gentle })); }} /><SettingToggle id="settings-large-text" title="Larger text" note="A little more room for your words." value={data.settings.largeText} disabled={busy} change={largeText => { void run(() => settings({ largeText })); }} /></Card>
-    <Card><T id="reminders-heading" kind="heading">A gentle nudge</T><SettingToggle id="settings-reminders" title="Daily reminder" note={Platform.OS === 'web' ? 'Available in the installed mobile app, not browser preview.' : 'An on-device reminder, without personal details.'} value={data.settings.reminders} disabled={working || busy || Platform.OS === 'web'} change={enabled => { void reminder(enabled); }} /><Field id="reminder-hour" label="Hour of day (0–23, local time)" value={hour} onChangeText={setHour} keyboardType="number-pad" maxLength={2} /><Button id="save-reminder-time" title="Save reminder time" secondary disabled={Platform.OS === 'web' || working} onPress={() => reminder(data.settings.reminders)} /></Card>
-    <Card><T id="nest-settings-heading" kind="heading">Your system nest</T><SettingToggle id="settings-system-nest" title="System-nest fields" note="Optional author tags, unblend notes, and notes for later." value={data.settings.systemNest} disabled={busy} change={systemNest => { void run(() => settings({ systemNest })); }} /><T id="member-count" kind="caption">{data.members.length} local member {data.members.length === 1 ? 'name' : 'names'}. PluralKit API is not connected; no tokens are requested or stored.</T><Button id="import-members" title="Import member names from JSON" icon="users" secondary onPress={() => router.push({ pathname: '/backup', params: { mode: 'members' } })} /><Field id="custom-prompt-flavor" label="A personal prompt (optional)" placeholder="What helped me feel a little more grounded?" value={flavor} onChangeText={setFlavor} multiline maxLength={1000} /><Button id="save-prompt-flavor" title="Save my prompt" secondary onPress={() => run(async () => { await settings({ promptFlavor: flavor.trim() }); setMessage('Your prompt is saved. It appears when your mood is above 3; lower moods keep grounding prompts gentle.'); })} /></Card>
-    <Card><T id="safety-settings-heading" kind="heading">Someone to turn to</T><T id="contact-privacy" kind="caption">{Platform.OS === 'web' ? 'Emergency contacts can be saved securely in the installed mobile app. Browser preview does not store them.' : 'Kept in iOS Keychain / Android secure storage. Not included in backup files.'}</T>{Platform.OS !== 'web' && <><Field id="emergency-contact" label="Emergency contact (optional)" placeholder="A trusted person’s name and number" value={contact} onChangeText={setContact} maxLength={250} /><Button id="save-emergency-contact" title="Save secure contact" secondary onPress={() => run(async () => { if (contact.trim()) await SecureStore.setItemAsync('honey_emergency', contact.trim()); else await SecureStore.deleteItemAsync('honey_emergency'); setMessage('Emergency contact updated securely on this device.'); })} /></>}<Button id="settings-open-support" title="Crisis & support resources" icon="heart" secondary onPress={() => router.push('/support')} /></Card>
-    <Card><T id="data-settings-heading" kind="heading">Your data, your choice</T><T id="local-storage-explanation" kind="caption">{Platform.OS === 'web' ? 'Browser preview uses device-local browser storage.' : 'Your wellness records are saved in this app’s local SQLite database.'} No journals or moods are sent to a server. Storage is not an encrypted vault. Use a device passcode.</T><Button id="settings-backups" title="Backup, restore & CSV report" icon="download" secondary onPress={() => router.push('/backup')} /><T id="cloud-sync-state" kind="caption">Cloud sync: off. No Google Drive or other provider is connected.</T><Button id="settings-reset" title="Clear this device’s Honey Pot data" icon="trash-2" secondary onPress={() => setResetVisible(true)} /></Card>
-    <T id="settings-about" kind="caption">{'Honey Pot · Local-first self-care\nNo chatbot. No cloud AI. Reflection prompts use local rules.\nDesigned to support you, not replace professional care.'}</T>{!!error && <T id="settings-error">{error}</T>}{!!message && <T id="settings-success">{message}</T>}
-    <Confirm id="reset-data" visible={resetVisible} title="Start a fresh clearing?" message="This deletes this device’s journals, moods, drafts, bear, progress, members and secure emergency contact, and cancels local reminders. Export a backup first if you want to keep them. Exported files elsewhere are not deleted." confirm="Delete local data" onConfirm={clear} onCancel={() => setResetVisible(false)} busy={busy || working} />
-  </Screen>;
+  const router = useRouter();
+  const [sound, setSound] = useState(true);
+  const [nightMode, setNightMode] = useState(false);
+  const [gentleMode, setGentleMode] = useState(false);
+
+  useEffect(() => {
+    (async () => {
+      const sSound = await AsyncStorage.getItem('honey_sound');
+      if (sSound !== null) setSound(JSON.parse(sSound));
+
+      const sNight = await AsyncStorage.getItem('honey_night_mode');
+      if (sNight !== null) setNightMode(JSON.parse(sNight));
+
+      const sGentle = await AsyncStorage.getItem('honey_gentle_mode');
+      if (sGentle !== null) setGentleMode(JSON.parse(sGentle));
+    })();
+  }, []);
+
+  const setConfig = async (key: string, val: boolean, setter: (b: boolean) => void) => {
+    setter(val);
+    await AsyncStorage.setItem(key, JSON.stringify(val));
+  };
+
+  return (
+    <View style={styles.container}>
+      <ScrollView contentContainerStyle={styles.scroll}>
+        <T kind="heading" style={styles.title}>Forest Settings</T>
+
+        <View style={styles.card}>
+          <TouchableOpacity 
+            style={styles.navButton} 
+            onPress={() => router.push('/focus-setup')}
+          >
+            <T style={styles.navText}>🧭 Therapy Modalities & Focus Areas</T>
+          </TouchableOpacity>
+
+          <TouchableOpacity 
+            style={styles.navButton} 
+            onPress={() => router.push('/pill-reminders')}
+          >
+            <T style={styles.navText}>💊 Pill & Supplement Reminders</T>
+          </TouchableOpacity>
+
+          <View style={styles.divider} />
+
+          <View style={styles.row}>
+            <T style={styles.label}>Sound Effects</T>
+            <Switch
+              value={sound}
+              onValueChange={(v) => setConfig('honey_sound', v, setSound)}
+              trackColor={{ false: '#9BB295', true: '#E5A93C' }}
+            />
+          </View>
+
+          <View style={styles.divider} />
+
+          <View style={styles.row}>
+            <T style={styles.label}>Night Mode Canopy</T>
+            <Switch
+              value={nightMode}
+              onValueChange={(v) => setConfig('honey_night_mode', v, setNightMode)}
+              trackColor={{ false: '#9BB295', true: '#E5A93C' }}
+            />
+          </View>
+
+          <View style={styles.divider} />
+
+          <View style={styles.row}>
+            <View style={{ flex: 1, paddingRight: 10 }}>
+              <T style={styles.label}>Gentle Mode</T>
+              <T kind="caption" style={{ color: '#5C6E55' }}>Hides numbers, ratings, and pressure</T>
+            </View>
+            <Switch
+              value={gentleMode}
+              onValueChange={(v) => setConfig('honey_gentle_mode', v, setGentleMode)}
+              trackColor={{ false: '#9BB295', true: '#E5A93C' }}
+            />
+          </View>
+        </View>
+      </ScrollView>
+    </View>
+  );
 }
+
+const styles = StyleSheet.create({
+  container: { flex: 1, backgroundColor: '#3B4D3C' },
+  scroll: { padding: 20, paddingTop: 50, gap: 16, alignItems: 'center' },
+  title: { fontSize: 22, color: '#EDE3D2', fontWeight: 'bold' },
+  card: {
+    width: '100%',
+    backgroundColor: '#D6E2D1',
+    borderRadius: 20,
+    borderWidth: 2,
+    borderColor: '#9BB295',
+    padding: 16,
+    gap: 8,
+  },
+  navButton: {
+    backgroundColor: '#E5A93C',
+    paddingVertical: 12,
+    borderRadius: 14,
+    alignItems: 'center',
+    marginVertical: 4,
+  },
+  navText: { color: '#243325', fontWeight: 'bold', fontSize: 14 },
+  divider: { height: 1, backgroundColor: '#B8CDB3', marginVertical: 6 },
+  row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  label: { color: '#2C3A2A', fontWeight: 'bold', fontSize: 15 },
+});

@@ -1,41 +1,116 @@
-import { useEffect, useRef, useState } from 'react';
-import { ScrollView, View } from 'react-native';
+import React, { useState } from 'react';
+import { View, StyleSheet, TextInput, TouchableOpacity, ScrollView, Alert } from 'react-native';
 import { useRouter } from 'expo-router';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useHoney, uid } from '@/src/store';
-import { crisisScan, deltaMessage, journalPrompt } from '@/src/content';
-import type { Draft, Journal } from '@/src/types';
-import { Button, Card, Chip, Field, Icon, layout, Screen, T } from '@/src/components/ui';
-import { MoodPicker } from '@/src/components/mood-picker';
-import { NestFields } from '@/src/components/nest-fields';
-import { SupportCard } from '@/src/components/support-card';
-import { GeminiPrompt } from '@/src/components/gemini-prompt';
-import { makeStyles } from '@/src/theme';
-export default function JournalEntry() {
-  const { data, draft, saveJournal, busy } = useHoney(); const router = useRouter(); const s = useStyles(); const insets = useSafeAreaInsets();
-  const [form, setForm] = useState<Draft>(() => data.draft || { id: uid(), title: '', body: '', moodBefore: 0, moodAfter: 0, tags: [], author: '', unblend: { nearest: '', present: '', farther: '' }, nestNote: '', step: 0 });
-  const [result, setResult] = useState<Journal | null>(null); const [crisis, setCrisis] = useState(false); const [draftSaved, setDraftSaved] = useState(false);
-  const savedRef = useRef(false); const formRef = useRef(form); const draftFn = useRef(draft); draftFn.current = draft; formRef.current = form;
-  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  useEffect(() => { if (savedRef.current) return; setDraftSaved(false); timer.current = setTimeout(() => { void draftFn.current(form).then(() => setDraftSaved(true)).catch(() => {}); }, 450); return () => { if (timer.current) clearTimeout(timer.current); }; }, [form]);
-  useEffect(() => () => { if (!savedRef.current) void draftFn.current(formRef.current).catch(() => {}); }, []);
-  const change = (value: Partial<Draft>) => setForm(f => ({ ...f, ...value }));
-  const localPrompt = journalPrompt(form.moodBefore, data.profile?.focus || [], data.profile?.therapy || 'HoneyPot chooses', data.settings.promptFlavor);
-  const prompt = form.geminiPrompt ? { ...localPrompt, text: form.geminiPrompt, style: 'Gemini question' } : localPrompt;
-  const save = async () => {
-    if (savedRef.current || !form.body.trim() || !form.moodBefore || !form.moodAfter) return;
-    savedRef.current = true; if (timer.current) clearTimeout(timer.current);
-    const journal: Journal = { id: form.id, title: form.title.trim() || 'A little reflection', body: form.body.trim(), moodBefore: form.moodBefore, moodAfter: form.moodAfter, tags: form.tags, author: form.author, unblend: form.unblend, nestNote: form.nestNote, createdAt: new Date().toISOString(), delta: form.moodAfter - form.moodBefore, focus: data.profile?.focus || [], prompt: prompt.text, promptSource: form.geminiPrompt ? 'gemini' : 'local', promptModel: form.geminiModel };
-    try { await saveJournal(journal); setResult(journal); setCrisis(crisisScan([journal.body, journal.title, journal.nestNote, ...Object.values(journal.unblend)].join(' '))); } catch { savedRef.current = false; }
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { T } from '@/src/components/ui';
+import { VoiceAssistantHelper } from '@/src/utils/voiceService';
+
+export default function JournalEntryScreen() {
+  const router = useRouter();
+  const [entry, setEntry] = useState('');
+  const [isRecording, setIsRecording] = useState(false);
+
+  const toggleVoiceRecording = () => {
+    if (!isRecording) {
+      setIsRecording(true);
+      VoiceAssistantHelper.startListening((transcribedText) => {
+        setEntry(prev => prev + ' ' + transcribedText);
+      });
+      Alert.alert('🎙️ Voice Assistant', 'Listening... Speak your thoughts clearly.');
+    } else {
+      setIsRecording(false);
+      VoiceAssistantHelper.stopListening();
+    }
   };
-  if (crisis) return <View testID="journal-crisis-modal" style={[s.crisisRoot, { paddingTop: insets.top }]}><ScrollView style={s.crisisScroll} contentContainerStyle={s.crisis}><T id="crisis-saved-note">Your reflection is saved locally. Support is here if you need it.</T><SupportCard prefix="journal-support" /></ScrollView><View style={[s.crisisFooter, { paddingBottom: insets.bottom + 16 }]}><Button id="crisis-dismiss" title="Return to my reflection" secondary onPress={() => setCrisis(false)} /></View></View>;
-  return <Screen id="journal-entry" title={result ? 'A moment, noticed.' : form.step === 0 ? 'Before you begin…' : form.step === 1 ? 'A page of your own.' : 'And how do you feel now?'} subtitle={result ? 'Your reflection is saved' : `YOUR STORYBOOK · ${form.step + 1} OF 3`} back>
-    {result ? <><Card><Icon name={result.delta > 0 ? 'sunrise' : result.delta === 0 ? 'cloud' : 'heart'} size={30} /><T id="journal-result-title" kind="heading">You made room for yourself.</T><View style={layout.between}><View><T id="journal-before-label" kind="caption">BEFORE</T><T id="journal-before-result" kind="title">{result.moodBefore}/10</T></View><Icon name="arrow-right" /><View><T id="journal-after-label" kind="caption">AFTER</T><T id="journal-after-result" kind="title">{result.moodAfter}/10</T></View></View><T id="journal-delta" kind="heading">{result.delta > 0 ? '+' : ''}{result.delta} {Math.abs(result.delta) === 1 ? 'point' : 'points'} · {result.delta > 0 ? 'a lighter feeling' : result.delta === 0 ? 'steady' : 'a heavier feeling'}</T><T id="journal-delta-message">{deltaMessage(result.delta)}</T><T id="journal-delta-disclaimer" kind="caption">This is your self-reported change, not proof of treatment benefit. There is no right result.</T>{!data.settings.gentle && <T id="journal-reward" kind="label">+50 XP for showing up—not for how you feel.</T>}</Card><Button id="journal-result-done" title="Back to my storybook" icon="book-open" onPress={() => router.replace('/(tabs)/journal')} /><Button id="journal-result-ground" title="Take a grounding pause" secondary onPress={() => router.replace('/exercise/grounding-54321')} /></> : <>
-      {form.step === 0 && <><T id="journal-before-intro">Pause for a moment. Where would you place your mood right now?</T><Card><MoodPicker id="journal-before" value={form.moodBefore} onChange={moodBefore => change({ moodBefore, geminiPrompt: undefined, geminiModel: undefined })} /></Card><T id="journal-mood-safety" kind="caption">No need to feel better by the end. Just notice.</T><Button id="journal-before-next" title="Open my page" icon="arrow-right" disabled={!form.moodBefore} onPress={() => change({ step: 1 })} /></>}
-      {form.step === 1 && <><View style={s.prompt}><View style={layout.row}><Icon name={form.moodBefore <= 3 ? 'cloud-rain' : 'sun'} /><T id="journal-weather" kind="label">{prompt.weather} · {prompt.style}</T></View><T id="journal-prompt">{prompt.text}</T><T id="journal-prompt-note" kind="caption">{form.geminiPrompt ? 'An optional AI-generated question you chose. Your writing stays local.' : 'An offline prompt. Follow it, or simply write.'}</T>{form.geminiPrompt && <Button id="journal-use-local-prompt" title="Return to my offline prompt" secondary onPress={() => change({ geminiPrompt: undefined, geminiModel: undefined })} />}</View><Field id="journal-title-input" label="Title (optional)" placeholder="Give this moment a name" value={form.title} onChangeText={title => change({ title })} maxLength={120} /><Field id="journal-body" label="Write your thoughts" placeholder="Let your thoughts settle onto the page…" value={form.body} onChangeText={body => change({ body })} multiline maxLength={20000} style={s.writing} /><View style={layout.wrap}>{['grateful', 'anxious', 'tired', 'hopeful', 'reflection'].map(tag => <Chip key={tag} id={`journal-tag-${tag}`} label={tag} selected={form.tags.includes(tag)} onPress={() => change({ tags: form.tags.includes(tag) ? form.tags.filter(t => t !== tag) : [...form.tags, tag] })} />)}</View><GeminiPrompt mood={form.moodBefore} focusAreas={data.profile?.focus || []} onUse={(geminiPrompt, geminiModel) => change({ geminiPrompt, geminiModel })} /><NestFields form={form} change={change} /><Button id="journal-writing-next" title="Finish with a check-in" icon="arrow-right" disabled={!form.body.trim()} onPress={() => change({ step: 2 })} /><Button id="journal-writing-back" title="Back to my before mood" secondary onPress={() => change({ step: 0 })} /></>}
-      {form.step === 2 && <><T id="journal-after-intro">Lighter, heavier, or just the same—every answer is welcome.</T><Card><MoodPicker id="journal-after" value={form.moodAfter} onChange={moodAfter => change({ moodAfter })} /></Card><Button id="journal-save" title="Save my reflection" icon="check" loading={busy} disabled={!form.moodAfter || !form.body.trim()} onPress={save} /><Button id="journal-edit-writing" title="Return to my writing" secondary onPress={() => change({ step: 1 })} /></>}
-      <T id="journal-draft-status" kind="caption">{draftSaved ? 'Draft saved on this device.' : 'Saving draft…'}</T>
-    </>}
-  </Screen>;
+
+  const saveEntry = async () => {
+    if (!entry.trim()) {
+      Alert.alert('Empty Entry', 'Please write or dictate a few thoughts before saving.');
+      return;
+    }
+
+    try {
+      const stored = await AsyncStorage.getItem('honey_journals');
+      const journals = stored ? JSON.parse(stored) : [];
+      const newEntry = {
+        id: Date.now().toString(),
+        date: new Date().toISOString(),
+        text: entry.trim(),
+      };
+
+      await AsyncStorage.setItem('honey_journals', JSON.stringify([newEntry, ...journals]));
+      Alert.alert('Saved', 'Your thoughts are safely tucked away in the clearing.');
+      router.back();
+    } catch (e) {
+      console.error(e);
+    }
+  };
+
+  return (
+    <View style={styles.container}>
+      <ScrollView contentContainerStyle={styles.scrollContent}>
+        <View style={styles.headerRow}>
+          <T kind="heading" style={styles.title}>Write your thoughts...</T>
+          <TouchableOpacity 
+            style={[styles.micButton, isRecording && styles.micActive]} 
+            onPress={toggleVoiceRecording}
+          >
+            <T style={styles.micText}>{isRecording ? '⏹️ Stop' : '🎙️ Mic'}</T>
+          </TouchableOpacity>
+        </View>
+
+        {/* Leaf-Green Parchment Card */}
+        <View style={styles.parchmentCard}>
+          <TextInput
+            style={styles.input}
+            multiline
+            numberOfLines={8}
+            placeholder="Let your thoughts flow freely here, or tap Mic to dictate..."
+            placeholderTextColor="#5C6E55"
+            value={entry}
+            onChangeText={setEntry}
+          />
+        </View>
+
+        {/* Save Entry Button */}
+        <TouchableOpacity style={styles.saveButton} onPress={saveEntry}>
+          <T style={styles.saveButtonText}>Save Entry</T>
+        </TouchableOpacity>
+      </ScrollView>
+    </View>
+  );
 }
-const useStyles = makeStyles(c => ({ prompt: { gap: 12, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: c.border }, writing: { minHeight: 308, lineHeight: 28 }, crisisRoot: { flex: 1, backgroundColor: c.surface }, crisisScroll: { flex: 1 }, crisis: { padding: 22, gap: 20 }, crisisFooter: { paddingHorizontal: 22, paddingTop: 14, borderTopWidth: 1, borderTopColor: c.border, backgroundColor: c.surface } }));
+
+const styles = StyleSheet.create({
+  container: { flex: 1, backgroundColor: '#3B4D3C' },
+  scrollContent: { padding: 24, paddingTop: 60, alignItems: 'center', gap: 20 },
+  headerRow: { width: '100%', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  title: { fontSize: 22, color: '#EDE3D2', fontWeight: 'bold' },
+  micButton: { backgroundColor: '#D6E2D1', borderWidth: 1, borderColor: '#9BB295', paddingHorizontal: 12, paddingVertical: 6, borderRadius: 14 },
+  micActive: { backgroundColor: '#E5A93C' },
+  micText: { fontSize: 13, fontWeight: 'bold', color: '#2C3A2A' },
+  parchmentCard: {
+    width: '100%',
+    minHeight: 220,
+    backgroundColor: '#D6E2D1',
+    borderRadius: 20,
+    borderWidth: 2,
+    borderColor: '#9BB295',
+    padding: 16,
+    elevation: 2,
+  },
+  input: { fontSize: 16, color: '#2C3A2A', lineHeight: 26, textAlignVertical: 'top' },
+  saveButton: {
+    width: '70%',
+    backgroundColor: '#E5A93C',
+    borderWidth: 2,
+    borderColor: '#B08848',
+    borderRadius: 24,
+    paddingVertical: 14,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: 10,
+    elevation: 2,
+  },
+  saveButtonText: { color: '#243325', fontSize: 16, fontWeight: 'bold' },
+});

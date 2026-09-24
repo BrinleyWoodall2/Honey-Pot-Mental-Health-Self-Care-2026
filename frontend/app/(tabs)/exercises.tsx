@@ -1,14 +1,52 @@
-import { useState } from 'react';
-import { View } from 'react-native';
-import { useRouter } from 'expo-router';
-import { DIVERSION_CATEGORIES, EXERCISES, slug } from '@/src/content';
-import { useHoney } from '@/src/store';
-import { Button, Card, Chip, Field, Icon, layout, Screen, T } from '@/src/components/ui';
+import React from 'react';
+import { View, ScrollView, StyleSheet } from 'react-native';
+import { Screen, T, Card, Icon } from '@/src/components/ui';
+
+// Defining the exercises right here so they never show up as "undefined"
+const EXERCISES: Record<string, { id: string, title: string, desc: string, icon: string }[]> = {
+  'Quick Boost': [
+    { id: 'qb1', title: 'Take 3 Deep Breaths', desc: 'Inhale for 4 seconds, hold for 4, exhale for 6.', icon: 'wind' },
+    { id: 'qb2', title: 'Hydrate', desc: 'Take a few sips of water right now.', icon: 'droplet' }
+  ],
+  'Grounding & Sensory': [
+    { id: 'g1', title: '5-4-3-2-1 Method', desc: 'Name 5 things you see, 4 you feel, 3 you hear, 2 you smell, 1 you taste.', icon: 'eye' },
+    { id: 'g2', title: 'Stretch & Shake', desc: 'Shake your hands out and roll your shoulders to release tension.', icon: 'activity' }
+  ],
+  'System & Co-Consciousness': [
+    { id: 'sys1', title: 'Internal Check-In', desc: 'Ask internally: Who is close right now? Does anyone need anything?', icon: 'users' }
+  ]
+};
+
 export default function SelfCare() {
-  const { data, today, complete, update, busy } = useHoney(); const router = useRouter(); const [category, setCategory] = useState('Quick Boost'); const [custom, setCustom] = useState('');
-  const activities = category === 'My little tasks' ? data.customTasks : DIVERSION_CATEGORIES[category];
-  const done = (task: string) => data.completed.some(c => c.task === task && c.day === today);
-  const add = async () => { const task = custom.trim(); if (!task) return; await update(d => ({ ...d, customTasks: d.customTasks.includes(task) ? d.customTasks : [...d.customTasks, task] })); setCustom(''); };
-  const suggested = data.profile?.focus.some(f => /Anxiety|Trauma|Anger/.test(f)) ? 'A gentle grounding practice might be a place to start.' : data.profile?.focus.some(f => /ADHD|Motivation|Depression/.test(f)) ? 'Try a stretch, a sip of water, or one tiny task.' : 'Pick what feels accessible today. You can skip anything.';
-  return <Screen id="self-care" title="Little acts of care" subtitle="At your pace, always"><Card><Icon name="feather" /><T id="care-recommendation">{suggested}</T><T id="care-disclaimer" kind="caption">Optional self-care ideas, not treatment. Adapt activities for your body, environment, and comfort.</T></Card><T id="guided-title" kind="heading">A guided pause</T>{EXERCISES.map(ex => <Card key={ex.id}><View style={layout.row}><Icon name={ex.category === 'Breathing' ? 'wind' : 'compass'} size={25} /><View style={layout.grow}><T id={`exercise-title-${ex.id}`} kind="label">{ex.title}</T><T id={`exercise-duration-${ex.id}`} kind="caption">{Math.round(ex.duration_sec / 60)} min · {ex.category}</T></View></View><Button id={`exercise-open-${ex.id}`} title="Take a moment" secondary onPress={() => router.push({ pathname: '/exercise/[id]', params: { id: ex.id } })} /></Card>)}<Button id="open-worry-skipping" title="Worry skipping · let a thought go" secondary icon="circle" onPress={() => router.push('/worry')} /><T id="diversions-title" kind="heading">Dopamine diversions</T><T id="diversions-note" kind="caption">Little changes of pace. {data.settings.gentle ? 'Choose what feels kind.' : '10 XP per activity, once per day. No pressure to finish them all.'}</T><View style={layout.wrap}>{[...Object.keys(DIVERSION_CATEGORIES), 'My little tasks'].map(cat => <Chip key={cat} id={`category-${slug(cat)}`} label={cat} selected={category === cat} onPress={() => setCategory(cat)} />)}</View>{activities.map((task, i) => <Card key={task}><View style={layout.row}><Icon name={done(task) ? 'check-circle' : 'circle'} /><T id={`activity-title-${slug(category)}-${i}`} style={layout.grow}>{task}</T></View><Button id={`complete-activity-${slug(category)}-${i}`} title={done(task) ? 'Completed today' : 'I did this'} icon={done(task) ? 'check' : 'plus'} secondary disabled={done(task) || busy} onPress={() => complete(task)} /></Card>)}{category === 'My little tasks' && <Card><Field id="custom-task-input" label="Something small, just for you" placeholder="Water my plant…" value={custom} onChangeText={setCustom} maxLength={100} /><Button id="custom-task-add" title="Add my task" icon="plus" disabled={!custom.trim()} loading={busy} onPress={add} /></Card>}</Screen>;
+  return (
+    <Screen id="exercises" title="Tasks & Grounding" subtitle="Small, gentle steps.">
+      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scroll}>
+        {Object.keys(EXERCISES).map((category) => (
+          <View key={category} style={styles.categoryBlock}>
+            <T kind="heading" style={styles.categoryTitle}>{category}</T>
+            
+            {EXERCISES[category].map((ex) => (
+              <Card key={ex.id} style={styles.card}>
+                <View style={styles.cardHeader}>
+                  <Icon name={ex.icon as any} size={18} color="#D97757" />
+                  <T kind="body" style={styles.cardTitle}>{ex.title}</T>
+                </View>
+                <T kind="caption" style={styles.cardDesc}>{ex.desc}</T>
+              </Card>
+            ))}
+          </View>
+        ))}
+      </ScrollView>
+    </Screen>
+  );
 }
+
+const styles = StyleSheet.create({
+  scroll: { paddingBottom: 40 },
+  categoryBlock: { marginBottom: 24 },
+  categoryTitle: { color: '#A6B09D', marginBottom: 12, fontSize: 16 },
+  card: { marginBottom: 10, backgroundColor: '#2B3A2C', borderColor: '#435744' },
+  cardHeader: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 4 },
+  cardTitle: { color: '#EDE3D2', fontSize: 15, fontWeight: '600' },
+  cardDesc: { color: '#A6B09D', fontSize: 13, paddingLeft: 26 }
+});

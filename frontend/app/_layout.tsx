@@ -1,19 +1,25 @@
-import 'react-native-gesture-handler';
+import React from 'react';
 import { Stack } from 'expo-router';
-import { GestureHandlerRootView } from 'react-native-gesture-handler';
-import { StyleSheet } from 'react-native';
+import { StatusBar } from 'expo-status-bar';
+import { View, StyleSheet } from 'react-native';
 
 export default function RootLayout() {
   return (
-    // The mandatory native canvas wrapper that permanently stops the launch crash loop
-    <GestureHandlerRootView style={styles.container}>
+    <View style={styles.container}>
+      <StatusBar style="light" />
       <Stack screenOptions={{ headerShown: false }}>
-        <Stack.Screen name="(tabs)" />
+        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+        <Stack.Screen name="journal-entry" options={{ presentation: 'card', headerShown: false }} />
+        <Stack.Screen name="focus-setup" options={{ presentation: 'card', headerShown: false }} />
+        <Stack.Screen name="pill-reminders" options={{ presentation: 'card', headerShown: false }} />
       </Stack>
-    </GestureHandlerRootView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1 }
+  container: {
+    flex: 1,
+    backgroundColor: '#243325',
+  },
 });
