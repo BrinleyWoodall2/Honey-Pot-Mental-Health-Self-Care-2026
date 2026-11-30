@@ -4,23 +4,24 @@ import { Image } from 'expo-image';
 import { useHoney } from '../store';
 import { makeStyles, useTheme } from '../theme';
 import { Fireflies } from './fireflies';
+import type { BearId } from '../content';
 export type ArtKind = 'clearing' | 'intro' | 'night' | 'shop' | 'journal' | 'cabin';
 const backgrounds = { clearing: require('../../assets/storybook/clearing-background.jpg'), intro: require('../../assets/storybook/intro-background.jpg'), night: require('../../assets/storybook/night-background.jpg'), shop: require('../../assets/storybook/shop-background.jpg'), journal: require('../../assets/storybook/journal-background.jpg'), cabin: require('../../assets/storybook/shop-background.jpg') };
 const bears = {
-  clearing: { Zen: require('../../assets/storybook/clearing-zen.png'), Sage: require('../../assets/storybook/clearing-sage.png'), Sun: require('../../assets/storybook/clearing-sun.png') },
-  intro: { Zen: require('../../assets/storybook/intro-zen.png'), Sage: require('../../assets/storybook/intro-sage.png'), Sun: require('../../assets/storybook/intro-sun.png') },
-  night: { Zen: require('../../assets/storybook/night-zen.png'), Sage: require('../../assets/storybook/night-sage.png'), Sun: require('../../assets/storybook/night-sun.png') },
-  shop: { Zen: require('../../assets/storybook/shop-zen.png'), Sage: require('../../assets/storybook/shop-sage.png'), Sun: require('../../assets/storybook/shop-sun.png') },
+  clearing: { Rocky: require('../../assets/storybook/clearing-rocky.png'), Sage: require('../../assets/storybook/clearing-sage.png'), Sun: require('../../assets/storybook/clearing-sun.png') },
+  intro: { Rocky: require('../../assets/storybook/intro-rocky.png'), Sage: require('../../assets/storybook/intro-sage.png'), Sun: require('../../assets/storybook/intro-sun.png') },
+  night: { Rocky: require('../../assets/storybook/night-rocky.png'), Sage: require('../../assets/storybook/night-sage.png'), Sun: require('../../assets/storybook/night-sun.png') },
+  shop: { Rocky: require('../../assets/storybook/shop-rocky.png'), Sage: require('../../assets/storybook/shop-sage.png'), Sun: require('../../assets/storybook/shop-sun.png') },
 };
 const rects = { clearing: [279,468,281,371], intro: [133,541,273,346], night: [195,711,393,234], shop: [285,732,240,277] };
 const flatBears = {
-  clearing: { Zen: require('../../assets/storybook/clearing-zen-flat.jpg'), Sage: require('../../assets/storybook/clearing-sage-flat.jpg'), Sun: require('../../assets/storybook/clearing-sun-flat.jpg') },
-  intro: { Zen: require('../../assets/storybook/intro-zen-flat.jpg'), Sage: require('../../assets/storybook/intro-sage-flat.jpg'), Sun: require('../../assets/storybook/intro-sun-flat.jpg') },
-  night: { Zen: require('../../assets/storybook/night-zen-flat.jpg'), Sage: require('../../assets/storybook/night-sage-flat.jpg'), Sun: require('../../assets/storybook/night-sun-flat.jpg') },
-  shop: { Zen: require('../../assets/storybook/shop-zen-flat.jpg'), Sage: require('../../assets/storybook/shop-sage-flat.jpg'), Sun: require('../../assets/storybook/shop-sun-flat.jpg') },
+  clearing: { Rocky: require('../../assets/storybook/clearing-rocky-flat.jpg'), Sage: require('../../assets/storybook/clearing-sage-flat.jpg'), Sun: require('../../assets/storybook/clearing-sun-flat.jpg') },
+  intro: { Rocky: require('../../assets/storybook/intro-rocky-flat.jpg'), Sage: require('../../assets/storybook/intro-sage-flat.jpg'), Sun: require('../../assets/storybook/intro-sun-flat.jpg') },
+  night: { Rocky: require('../../assets/storybook/night-rocky-flat.jpg'), Sage: require('../../assets/storybook/night-sage-flat.jpg'), Sun: require('../../assets/storybook/night-sun-flat.jpg') },
+  shop: { Rocky: require('../../assets/storybook/shop-rocky-flat.jpg'), Sage: require('../../assets/storybook/shop-sage-flat.jpg'), Sun: require('../../assets/storybook/shop-sun-flat.jpg') },
 };
-export const bearKey = (name?: string): 'Zen' | 'Sage' | 'Sun' => name === 'Sage' || name === 'Rocky' ? 'Sage' : name === 'Sun' || name === 'Bolt' ? 'Sun' : 'Zen';
-export function BearPortrait({ name, size = 65 }: { name: string; size?: number }) { return <Image testID={`bear-portrait-${name.toLowerCase()}`} source={bears.clearing[bearKey(name)]} contentFit="contain" style={{ width: size, height: size * 1.2 }} accessibilityLabel={`${name} ${name === 'Zen' ? 'black' : name === 'Sage' ? 'brown' : 'sandy'} bear`} />; }
+export const bearKey = (name?: string): BearId => name === 'Sun' ? 'Sun' : name === 'Rocky' ? 'Rocky' : 'Sage';
+export function BearPortrait({ name, size = 65 }: { name: string; size?: number }) { const bear = bearKey(name); return <Image testID={`bear-portrait-${bear.toLowerCase()}`} source={bears.clearing[bear]} contentFit="contain" style={{ width: size, height: size * 1.2 }} accessibilityLabel={`${bear} bear`} />; }
 export function StoryArt({ kind, previewBear, scope }: { kind: ArtKind; previewBear?: string; scope: string }) {
   const { data } = useHoney(); const { scheme } = useTheme(); const s = useStyles(); const [size, setSize] = useState({ width: 390, height: 844 }); const [reduced, setReduced] = useState(true); const motion = useRef(new Animated.Value(0)).current;
   const scene = kind === 'clearing' && scheme === 'dark' ? 'night' : kind;

@@ -10,7 +10,7 @@ export default function CalmTab() {
   const scaleValue = React.useRef(new Animated.Value(1)).current;
 
   useEffect(() => {
-    let timer: NodeJS.Timeout;
+    let timer: ReturnType<typeof setInterval>;
     if (isBreathing) {
       timer = setInterval(() => {
         setSecondsLeft((prev) => {
