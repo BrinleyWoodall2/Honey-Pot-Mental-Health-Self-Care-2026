@@ -1,12 +1,17 @@
 {
-  "name": "ideavo-expo-template",
+  "name": "honeypot",
   "main": "expo-router/entry",
   "version": "1.0.0",
   "private": true,
   "scripts": {
     "dev": "EXPO_NO_TELEMETRY=1 expo start --tunnel --port 4000",
     "build:web": "expo export --platform web",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "apk": "eas build -p android --profile preview",
+    "ios": "eas build -p ios --profile preview",
+    "production:android": "eas build -p android --profile production",
+    "production:ios": "eas build -p ios --profile production",
+    "submit": "eas submit --platform ios"
   },
   "dependencies": {
     "@expo/metro-runtime": "~6.1.2",

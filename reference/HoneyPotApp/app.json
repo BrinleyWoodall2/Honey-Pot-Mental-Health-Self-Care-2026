@@ -1,0 +1,11 @@
+{
+  "expo": {
+    "name": "HoneyPot",
+    "slug": "honeypot",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "android": {
+      "package": "com.honeypot.app"
+    }
+  }
+}

@@ -1,15 +1,27 @@
 {
   "expo": {
-    "name": "ideavo-expo",
-    "slug": "ideavo-expo",
+    "name": "Honey Pot",
+    "slug": "honeypot",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "myapp",
-    "userInterfaceStyle": "automatic",
+    "scheme": "honeypot",
+    "userInterfaceStyle": "light",
     "newArchEnabled": true,
+    "primaryColor": "#EAF4D8",
+    "backgroundColor": "#EAF4D8",
+    "android": {
+      "package": "com.honeypot.app",
+      "versionCode": 1,
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/images/icon.png",
+        "backgroundColor": "#EAF4D8"
+      },
+      "permissions": []
+    },
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "bundleIdentifier": "com.honeypot.app"
     },
     "web": {
       "bundler": "metro",
