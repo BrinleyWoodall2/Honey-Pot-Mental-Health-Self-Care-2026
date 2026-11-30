@@ -1,0 +1,63 @@
+{
+  "systemSetup": [
+    {
+      "name": "Install Python pip",
+      "command": "curl -sSL https://bootstrap.pypa.io/get-pip.py -o /tmp/get-pip.py && python3 /tmp/get-pip.py --user --break-system-packages"
+    }
+  ],
+  "templateName": "custom",
+  "projectDependencies": [
+    {
+      "name": "Install Frontend Dependencies",
+      "command": "cd frontend && npm install --legacy-peer-deps --no-audit --no-fund"
+    },
+    {
+      "name": "Install Backend Dependencies",
+      "command": "cd backend && grep -v -E '^(emergentintegrations|litellm)' requirements.txt > /tmp/backend-req.txt && python3 -m pip install --user --break-system-packages -r /tmp/backend-req.txt"
+    }
+  ],
+  "codeChecks": [
+    {
+      "name": "Lint Frontend",
+      "command": "cd frontend && npm run lint"
+    },
+    {
+      "name": "Typecheck Frontend",
+      "command": "cd frontend && npx tsc --noEmit"
+    },
+    {
+      "name": "Test Backend",
+      "command": "cd backend && python3 -m pytest -n 2 --dist loadscope"
+    }
+  ],
+  "buildSteps": [],
+  "runStep": [
+    {
+      "name": "Run Expo Web Dev Server",
+      "command": "cd frontend && REACT_NATIVE_PACKAGER_HOSTNAME=localhost EXPO_NO_TELEMETRY=1 npx expo start --web --port 4000 --host lan",
+      "port": "4000"
+    }
+  ],
+  "deploySteps": [],
+  "cleanupFiles": [
+    "frontend/node_modules",
+    "frontend/dist",
+    "frontend/.expo",
+    "frontend/.metro-cache",
+    "frontend/web-build",
+    "backend/.pytest_cache",
+    "backend/__pycache__",
+    "backend/tests/__pycache__"
+  ],
+  "packageManager": "npm",
+  "envPaths": [
+    {
+      "name": "frontend",
+      "path": "frontend/.env"
+    },
+    {
+      "name": "backend",
+      "path": "backend/.env"
+    }
+  ]
+}
